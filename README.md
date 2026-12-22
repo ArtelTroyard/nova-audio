@@ -1,0 +1,62 @@
+<div align="center">
+  <img src="docs/images/nova-audio-logo.png" width="280" alt="Nova Audio logo: a white speaker with the Nova N mark on dark red">
+</div>
+<div align="center">
+  <img src="https://img.shields.io/badge/Status-Coming_soon-510000?style=for-the-badge" alt="Status: coming soon">
+  <img src="https://img.shields.io/badge/Requires-Nova_Display-6c5ce7?style=for-the-badge" alt="Requires Nova Display">
+  <a href="#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
+</div>
+
+# Nova Audio
+
+**Speakers for your Minecraft screens.** Nova Audio is a planned add-on for
+[Nova Display](https://github.com/ArtelTroyard/nova-display). It will let you place speakers around
+your build and link them to a display, so the sound comes from where you put it.
+
+> **Status: coming soon.** There is nothing to download yet, and there is no release date. The plan
+> below may change as work begins.
+
+<div align="center">
+  <img src="docs/images/coming-soon.jpg" width="640" alt="Hanging sign with the Nova N mark: Coming soon, come back later">
+</div>
+
+## The plan
+
+- **Speakers you can place.** Put them in the corners of a cinema, along a hallway or out in a plaza.
+- **Linked to a display.** A speaker plays the sound of the display it is linked to, in time with
+  the video.
+- **Room for more later.** Ideas such as sound zones, where an area has its own audio, come after the
+  basics work well.
+
+## How it fits with Nova Display
+
+Nova Audio will be a separate mod and server plugin, and it will **require Nova Display**. You won't
+need Nova Audio to hear your displays: Nova Display keeps its own sound, including its 3D audio
+option. Nova Audio is for people who want to build with sound.
+
+The goal is to support the same platforms as Nova Display: Fabric, NeoForge, Forge, Paper and Folia.
+Supported Minecraft versions will be listed here when the first build is ready.
+
+## Follow along
+
+- **[Project board](https://github.com/users/ArtelTroyard/projects/3)**: what is planned for Nova Display and Nova Audio
+- **[Nova Display](https://github.com/ArtelTroyard/nova-display)**: the mod this add-on is made for
+- **[Nova Display on CurseForge](https://www.curseforge.com/minecraft/mc-mods/nova-display)**: downloads
+- **[Ideas and questions](https://github.com/ArtelTroyard/nova-display/discussions)**: share them in the Nova Display discussions
+
+## AI disclosure
+
+Nova Audio is developed with help from AI tools, mainly Anthropic's Claude, which is used to write
+and review code and documentation. The artwork on this page was made with an AI image tool.
+ArtelTroyard reviews every change before it is published.
+
+## Credits
+
+Nova Audio is made by **ArtelTroyard** as an add-on for Nova Display. Nova Display continues
+**[Dream Displays](https://github.com/arnodoelinger/dreamdisplays)** by **arnodoelinger**, who created
+the original mod.
+
+## License
+
+[LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text), same as Nova Display. See
+[LICENSE](LICENSE).
