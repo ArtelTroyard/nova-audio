@@ -206,8 +206,20 @@ class AudioServerTest {
         select(owner, 28, z = 0); assertTrue(server.commands.create(owner, "cinema", LEFT))
         select(owner, 105); fails(owner, Message.DISPLAY_LINKED) { server.commands.create(owner, "pair", LEFT) }
         select(owner, 28, z = 0); fails(owner, Message.OVERLAP) { server.commands.create(owner, "cinema", RIGHT) }
+    }
+
+    @Test
+    fun `clicks on a block that displays are built from are left to Nova Display`() {
+        connect()
+        displays.add(owner.playerId, "cinema")
+        owner.target = BlockPoint(WORLD, 1, 65, 0)
         displays.material = WOOL
-        select(owner, 5); fails(owner, Message.MATERIAL_CONFLICT, WOOL) { server.commands.create(owner, "cinema", RIGHT) }
+        val point = BlockPoint(WORLD, 5, 64, 5)
+        assertFalse(server.clicks.leftClick(owner, AXE, point, WOOL))
+        assertFalse(server.clicks.rightClick(owner, AXE, false, point.copy(y = 65), WOOL))
+        assertEquals(emptyList(), owner.received)
+        // Nothing can be selected then, so the command has to say why.
+        fails(owner, Message.MATERIAL_CONFLICT, WOOL) { server.commands.create(owner, "this", LEFT) }
     }
 
     @Test
@@ -328,6 +340,17 @@ class AudioServerTest {
         platform.blocks[top] = "minecraft:air"
         server.removeMissing()
         assertEquals(0, server.speakers.all().size)
+    }
+
+    @Test
+    fun `only the speaker's own blocks are protected, not what fills a gap`() {
+        select(owner, 10); server.commands.create(owner, null, LEFT)
+        val top = BlockPoint(WORLD, 10, 65, 5)
+        assertTrue(server.protects(top, WOOL))
+        assertFalse(server.protects(top, "minecraft:stone"))
+        assertFalse(server.protects(top.copy(y = 66), WOOL))
+        server.commands.delete(owner.also { it.target = top }, "this")
+        assertFalse(server.protects(top, WOOL))
     }
 
     @Test

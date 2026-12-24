@@ -1,5 +1,6 @@
 package io.github.arteltroyard.novaaudio.core
 
+import com.google.gson.JsonParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -35,6 +36,12 @@ class AudioConfigTest {
     @Test
     fun `broken TOML is refused`() {
         assertFailsWith<IllegalArgumentException> { AudioConfig.parse("[speaker\nx = ") }
+    }
+
+    @Test
+    fun `the language file has exactly the messages that are used`() {
+        val text = checkNotNull(javaClass.getResource("/assets/novaaudio/lang/server/en.json")).readText()
+        assertEquals(Message.entries.map { it.key }.toSet(), JsonParser.parseString(text).asJsonObject.keySet().toSet())
     }
 
     @Test

@@ -30,6 +30,10 @@ class AudioCommands(
         if (!access.mayCreate(actor)) return actor.fail(Message.NO_PERMISSION)
 
         val config = settings.config
+        val provider = AudioHolder.displays
+        if (provider?.isDisplayMaterial(config.speakerMaterial) == true) {
+            return actor.fail(Message.MATERIAL_CONFLICT, config.speakerMaterial)
+        }
         val box = selections.box(playerId)
             ?: return actor.fail(Message.NO_SELECTION, config.selectionMaterial, config.speakerMaterial)
         if (!SpeakerRules.hasSpeakerShape(box)) return actor.fail(Message.WRONG_SHAPE)
@@ -38,10 +42,6 @@ class AudioCommands(
         }
         if (registry.all().any { it.box.overlaps(box) }) return actor.fail(Message.OVERLAP)
 
-        val provider = AudioHolder.displays
-        if (provider?.isDisplayMaterial(config.speakerMaterial) == true) {
-            return actor.fail(Message.MATERIAL_CONFLICT, config.speakerMaterial)
-        }
         val display = if (displayToken == null) {
             if (provider != null) return actor.fail(Message.DISPLAY_NEEDED, name(side))
             if (!access.mayBuildUnlinked(actor)) return actor.fail(Message.NO_PERMISSION)

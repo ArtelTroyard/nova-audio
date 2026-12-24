@@ -31,6 +31,7 @@
   "listEntry": "{0}: {1}, at {2} {3} {4} in {5}",
   "reloaded": "Nova Audio's config was reloaded.",
   "reloadFailed": "The config has a mistake, so nothing was changed. See the server log.",
+  "notRunning": "Nova Audio isn't running in this world. See the server log.",
   "sideLeft": "left",
   "sideRight": "right",
   "channelLeft": "left channel",

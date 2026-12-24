@@ -33,19 +33,3 @@ interface Speakers {
     /** Calls [listener] after every change. Close the returned handle to stop. */
     fun onChange(listener: Consumer<SpeakerChange>): AutoCloseable
 }
-
-/** The answer to a change request. */
-enum class ChangeResult {
-    OK,
-
-    /** The speaker or the player isn't there. */
-    NOT_FOUND,
-
-    /** The player may not do this. */
-    NOT_ALLOWED,
-}
-
-/** Something that happened to a speaker. [speaker] is its new state, or its last one when it was removed. */
-data class SpeakerChange(val type: Type, val speaker: Speaker) {
-    enum class Type { CREATED, CHANGED, REMOVED }
-}

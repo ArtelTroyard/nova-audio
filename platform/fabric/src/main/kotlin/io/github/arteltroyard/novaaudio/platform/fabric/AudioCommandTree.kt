@@ -9,6 +9,7 @@ import io.github.arteltroyard.novaaudio.api.SpeakerSide
 import io.github.arteltroyard.novaaudio.core.Actor
 import io.github.arteltroyard.novaaudio.core.AudioCommands
 import io.github.arteltroyard.novaaudio.core.AudioSettings
+import io.github.arteltroyard.novaaudio.core.Message
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.network.chat.Component
@@ -21,7 +22,7 @@ object AudioCommandTree {
     /** [commands] gives the commands of the running world, or `null` when Nova Audio couldn't start. */
     fun build(settings: AudioSettings, commands: () -> AudioCommands?): LiteralArgumentBuilder<Source> {
         val access = settings.access
-        val run = Runner(commands)
+        val run = Runner(settings, commands)
 
         val create = literal("create").requires { access.mayCreate(it.actor()) }
         val display = argument("display").suggests { _, builder ->
@@ -60,11 +61,11 @@ object AudioCommandTree {
             .then(literal("reload").requires { access.mayReload(it.actor()) }.executes(run { reload(it.source.actor()) }))
     }
 
-    private class Runner(private val commands: () -> AudioCommands?) {
+    private class Runner(private val settings: AudioSettings, private val commands: () -> AudioCommands?) {
         operator fun invoke(action: AudioCommands.(CommandContext<Source>) -> Boolean): (CommandContext<Source>) -> Int = { ctx ->
             val current = commands()
             if (current == null) {
-                ctx.source.sendFailure(Component.literal("Nova Audio isn't running in this world. See the server log."))
+                ctx.source.sendFailure(Component.literal(settings.messages.format(Message.NOT_RUNNING)))
                 0
             } else if (current.action(ctx)) 1 else 0
         }
