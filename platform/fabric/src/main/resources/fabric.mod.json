@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "novaaudio",
+  "name": "Nova Audio",
+  "version": "${version}",
+  "license": "LGPL-3.0",
+  "description": "Speakers for Nova Display: place them in the world and link them to a display.",
+  "authors": [
+    "ArtelTroyard"
+  ],
+  "contact": {
+    "homepage": "https://github.com/ArtelTroyard/nova-audio",
+    "sources": "https://github.com/ArtelTroyard/nova-audio",
+    "issues": "https://github.com/ArtelTroyard/nova-audio/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.arteltroyard.novaaudio.platform.fabric.NovaAudioFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "novadisplay": "*"
+  },
+  "suggests": {
+    "luckperms": "*"
+  },
+  "icon": "assets/novaaudio/icon.png"
+}

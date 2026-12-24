@@ -1,0 +1,33 @@
+# Nova Audio configuration
+# Use /audio reload after a change. No restart is needed.
+
+[speaker]
+# The tool that selects a speaker, and the block a speaker is built from.
+# Keep the tool the same as selection_material in Nova Display's config.
+# Speakers that already exist keep working when base_material changes.
+selection_material = "minecraft:diamond_axe"
+base_material = "minecraft:black_wool"
+
+# How far a speaker can be from its display, in blocks. Only checked when a speaker is created.
+max_distance = 24.0
+
+# Particles that outline a selection
+particles = true
+particles_color = "#00FFFF"
+
+[permissions]
+# Everyone has these by default
+create = "novaaudio.create"
+delete = "novaaudio.delete"
+info = "novaaudio.info"
+settings = "novaaudio.settings"
+
+# Operators have these by default
+list = "novaaudio.list"
+reload = "novaaudio.reload"
+
+# Nova Display's own permissions. If you renamed them in Nova Display's config, rename them here too.
+# display_lock is needed to create, delete or change a speaker. display_staff marks staff, who can
+# change every speaker.
+display_lock = "novadisplay.lock"
+display_staff = "novadisplay.delete.others"
