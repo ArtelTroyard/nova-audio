@@ -44,7 +44,7 @@ class SpeakerClientTest : FabricClientGameTest {
         context.waitTicks(5)
         check(mix() == SpeakerMix.NO_SPEAKERS) { "There is a speaker already: ${mix()}" }
 
-        server.runOnServer { running ->
+        server.runOnServer<RuntimeException> { running ->
             val player = running.playerList.players.single()
             val hit = BlockHitResult(Vec3.atCenterOf(bottom.above()), Direction.SOUTH, bottom.above(), false)
             AttackBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, bottom, Direction.SOUTH)
@@ -57,7 +57,7 @@ class SpeakerClientTest : FabricClientGameTest {
         check(point.x == 4.5 && point.y == -59.0 && point.z == -3.5) { "Wrong place: $point" }
         check(mix().screenGain == 0.5 && mix().speakers.single().gain == 1.0) { "Wrong mix: ${mix()}" }
 
-        server.runOnServer { running ->
+        server.runOnServer<RuntimeException> { running ->
             val player = running.playerList.players.single().uuid
             val result = NovaAudio.speakers.setChannel(player, point.speakerId, SpeakerChannel.BOTH)
             check(result == ChangeResult.OK) { "The channel wasn't changed: $result" }
