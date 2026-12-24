@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.arteltroyard.novaaudio.platform.fabric.mixins",
+  "compatibilityLevel": "JAVA_${java}",
+  "mixins": [
+    "ExplosionProtectionMixin",
+    "PistonProtectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

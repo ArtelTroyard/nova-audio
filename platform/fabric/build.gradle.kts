@@ -62,7 +62,7 @@ tasks.processResources {
         "java" to pin("java.version"),
     )
     inputs.properties(values)
-    filesMatching("fabric.mod.json") { expand(values) }
+    filesMatching(listOf("fabric.mod.json", "novaaudio.mixins.json")) { expand(values) }
 }
 
 tasks.shadowJar {

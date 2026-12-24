@@ -18,7 +18,7 @@ class ApiTest {
     fun `no public signature uses a Kotlin library type`() {
         val found = types.flatMap { type ->
             val methods = type.methods
-                .filter { !it.isSynthetic && it.declaringClass == type && it.name != "getEntries" }
+                .filter { !it.isSynthetic && it.declaringClass == type }
                 .flatMap { method -> (method.parameterTypes.toList() + method.returnType).map { "$type.${method.name}" to it } }
             val constructors = type.constructors.filter { !it.isSynthetic }
                 .flatMap { ctor -> ctor.parameterTypes.map { "$type.<init>" to it } }

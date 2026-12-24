@@ -2,18 +2,6 @@ package io.github.arteltroyard.novaaudio.api
 
 import java.util.UUID
 
-/** Which side of its display a speaker belongs to, seen by someone facing the screen. */
-enum class SpeakerSide {
-    LEFT,
-    RIGHT;
-
-    /** The channel a new speaker on this side plays. */
-    val defaultChannel: SpeakerChannel get() = if (this == LEFT) SpeakerChannel.LEFT else SpeakerChannel.RIGHT
-}
-
-/** Which part of the display's stereo sound a speaker plays. */
-enum class SpeakerChannel { LEFT, RIGHT, BOTH }
-
 /**
  * One speaker. This is a snapshot: a change makes a new one, so read it again from [Speakers].
  *

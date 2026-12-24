@@ -71,11 +71,14 @@ class AudioServer(
 
     override fun displayRemoved(displayId: UUID) = registry.ofDisplay(displayId).forEach { registry.remove(it.id) }
 
-    /** The speaker that [point] is a part of. Its blocks can't be broken, like the blocks of a display. */
-    fun speakerAt(point: BlockPoint): Speaker? = registry.at(point)
+    /**
+     * Whether [block] at [point] is a part of a speaker, so nothing may break or move it, like the blocks
+     * of a display. Another block that fills a gap in a speaker isn't.
+     */
+    fun protects(point: BlockPoint, block: String): Boolean = registry.at(point)?.material == block
 
     /**
-     * Deletes speakers whose blocks are all gone, for example after an explosion or `/setblock`. A
+     * Deletes speakers whose blocks are all gone, for example after a fire or `/setblock`. A
      * speaker in a part of the world that isn't loaded is left alone.
      */
     fun removeMissing() {

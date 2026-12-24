@@ -1,6 +1,11 @@
 package io.github.arteltroyard.novaaudio.core
 
-/** Turns clicks with the selection tool into selections. */
+import io.github.arteltroyard.novaaudio.api.internal.AudioHolder
+
+/**
+ * Turns clicks with the selection tool into selections. Clicks on a block that displays are built from are
+ * left alone, because Nova Display needs them.
+ */
 class SelectionClicks(private val settings: AudioSettings, private val selections: SelectionManager) {
     /** Returns `true` when the click was used, so the block must not be hit. */
     fun leftClick(actor: Actor, heldItem: String, point: BlockPoint, block: String): Boolean {
@@ -29,7 +34,7 @@ class SelectionClicks(private val settings: AudioSettings, private val selection
 
     private fun isSelecting(actor: Actor, heldItem: String, block: String): Boolean =
         heldItem == settings.config.selectionMaterial && block == settings.config.speakerMaterial &&
-            settings.access.mayCreate(actor)
+            settings.access.mayCreate(actor) && AudioHolder.displays?.isDisplayMaterial(block) != true
 
     private fun tell(actor: Actor, message: Message) = actor.send(
         settings.messages.format(message, settings.config.selectionMaterial, settings.config.speakerMaterial),

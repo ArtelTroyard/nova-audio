@@ -1,3 +1,22 @@
+# Nova Audio 1.0.0-beta.2 (not released)
+
+Fixes for the speakers from beta.1. For Fabric on Minecraft 26.3, with Nova Display installed. Installing it
+needs a full server restart. Speakers, configs and permissions from beta.1 keep working as they are.
+
+## Fixed
+
+- Explosions no longer break half a speaker, and pistons can't push or pull its blocks
+- When half a speaker is missing, players can break other blocks that were placed in the gap
+- When displays are built from the same block as speakers, clicks with the selection tool go to Nova Display
+- When speakers and displays use the same block, `/audio create` says so right away
+- Nova Display can list the sides and channels of a speaker (`SpeakerChannel.entries`) without crashing
+- The message that Nova Audio isn't running in a world comes from the language file, like all others
+
+## Good to know
+
+- Fire can still burn one wool block of a speaker. Rebuild it, or look at the other block and type
+  `/audio delete this`
+
 # Nova Audio 1.0.0-beta.1 (not released)
 
 The first code for Nova Audio. It covers the part that works without Nova Display's side: speakers can be

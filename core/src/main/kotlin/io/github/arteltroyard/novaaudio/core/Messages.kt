@@ -37,6 +37,7 @@ enum class Message(val key: String) {
     LIST_ENTRY("listEntry"),
     RELOADED("reloaded"),
     RELOAD_FAILED("reloadFailed"),
+    NOT_RUNNING("notRunning"),
     SIDE_LEFT("sideLeft"),
     SIDE_RIGHT("sideRight"),
     CHANNEL_LEFT("channelLeft"),

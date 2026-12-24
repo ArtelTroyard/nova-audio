@@ -22,6 +22,9 @@
       "io.github.arteltroyard.novaaudio.platform.fabric.client.NovaAudioFabricClient"
     ]
   },
+  "mixins": [
+    "novaaudio.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.19",
     "fabric-api": "*",
