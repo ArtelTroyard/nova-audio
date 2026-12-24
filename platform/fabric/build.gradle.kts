@@ -32,8 +32,9 @@ dependencies {
     shadow(libs.tomlj)
 }
 
-// Tests that play with a player in a real world. Nova Audio needs Nova Display to start, so pass its jar:
-//   ./gradlew :platform:fabric:runGameTest -PnovaDisplayJar=/path/to/novadisplay-fabric-26.3-<version>.jar
+// Tests that play with a player in a real world. "build" runs them too. Nova Audio needs Nova Display to
+// start, so pass its jar:
+//   ./gradlew build -PnovaDisplayJar=/path/to/novadisplay-fabric-26.3-<version>.jar
 fabricApi {
     configureTests {
         createSourceSet = true

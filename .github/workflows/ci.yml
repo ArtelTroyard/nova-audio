@@ -36,11 +36,8 @@ jobs:
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/novadisplay.jar" \
             "https://github.com/ArtelTroyard/nova-display/releases/download/$NOVA_DISPLAY_TEST_VERSION/novadisplay-fabric-$mc-$NOVA_DISPLAY_TEST_VERSION.jar"
 
-      - name: Build and run the unit tests
-        run: ./gradlew build --console=plain
-
-      - name: Play the in-world tests
-        run: ./gradlew :platform:fabric:runGameTest -PnovaDisplayJar="$RUNNER_TEMP/novadisplay.jar" --console=plain
+      - name: Build, run the unit tests and play the in-world tests
+        run: ./gradlew build -PnovaDisplayJar="$RUNNER_TEMP/novadisplay.jar" --console=plain
 
       - name: Boot a server
         run: .github/boot-test/server.sh "$RUNNER_TEMP/novadisplay.jar" build/libs/novaaudio-fabric-*.jar
