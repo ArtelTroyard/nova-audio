@@ -26,6 +26,9 @@ interface Actor {
     }
 }
 
+/** A player who can hear speakers, and the block they are in. */
+data class Listener(val playerId: UUID, val position: BlockPoint)
+
 /** What the core needs from the server it runs on. Used on the server thread. */
 interface Platform {
     /** The block id at [point], such as `minecraft:black_wool`, or `null` when that place isn't loaded. */
@@ -36,4 +39,13 @@ interface Platform {
 
     /** The name of the online player with [playerId], or `null`. */
     fun playerName(playerId: UUID): String?
+
+    /** How many blocks away a display can be while a player's game still loads it. */
+    val loadDistance: Double
+
+    /** Every online player whose game has Nova Audio, so can use sound points. */
+    fun listeners(): List<Listener>
+
+    /** Sends [data] to [ClientSpeakers.receive] in the game of the player with [playerId]. */
+    fun sendSoundPoints(playerId: UUID, data: ByteArray)
 }

@@ -6,6 +6,7 @@ import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.server.MinecraftServer
@@ -24,6 +25,7 @@ class NovaAudioFabric : ModInitializer {
     override fun onInitialize() {
         settings.reload()
 
+        PayloadTypeRegistry.clientboundPlay().register(SoundPointsPayload.TYPE, SoundPointsPayload.CODEC)
         CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
             dispatcher.register(AudioCommandTree.build(settings) { running?.commands })
         }
@@ -31,7 +33,10 @@ class NovaAudioFabric : ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTED.register(::start)
         ServerLifecycleEvents.SERVER_STOPPING.register { stop() }
-        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> running?.selections?.clear(handler.player.uuid) }
+        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ ->
+            running?.selections?.clear(handler.player.uuid)
+            running?.sync?.forget(handler.player.uuid)
+        }
         ServerTickEvents.END_SERVER_TICK.register(::tick)
     }
 
@@ -54,6 +59,7 @@ class NovaAudioFabric : ModInitializer {
     private fun tick(server: MinecraftServer) {
         val audio = running ?: return
         if (server.tickCount % CLEANUP_TICKS == 0) audio.removeMissing()
+        if (server.tickCount % SYNC_TICKS == 0) audio.sync.update()
         if (settings.config.particles && server.tickCount % PARTICLE_TICKS == 0) {
             SelectionParticles.show(server, audio.selections.ready(), settings.config.particleColor)
         }
@@ -61,6 +67,7 @@ class NovaAudioFabric : ModInitializer {
 
     private companion object {
         const val CLEANUP_TICKS = 40
+        const val SYNC_TICKS = 20
         const val PARTICLE_TICKS = 5
     }
 }

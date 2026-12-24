@@ -4,13 +4,12 @@ import io.github.arteltroyard.novaaudio.api.internal.AudioHolder
 import java.util.UUID
 
 /**
- * Entry point of the Nova Audio API, on the server.
+ * Entry point of the Nova Audio API, on the server. [NovaAudioClient] is the one for a player's game.
  *
- * Nova Display connects itself with [connectDisplays] and reads where a display's sound should come
- * from with [Speakers.soundPoints]:
+ * Nova Display connects itself with [connectDisplays]. From then on, Nova Audio tells the games of
+ * nearby players where each display's sound should come from:
  * ```
  * NovaAudio.connectDisplays(myDisplayProvider)
- * NovaAudio.speakers.soundPoints(displayId).forEach { point -> ... }
  * ```
  *
  * Call everything here on the server thread. No signature uses a Kotlin library type, because both

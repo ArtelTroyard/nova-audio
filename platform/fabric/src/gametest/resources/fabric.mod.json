@@ -6,6 +6,9 @@
   "entrypoints": {
     "fabric-gametest": [
       "io.github.arteltroyard.novaaudio.gametest.SpeakerGameTest"
+    ],
+    "fabric-client-gametest": [
+      "io.github.arteltroyard.novaaudio.gametest.SpeakerClientTest"
     ]
   },
   "depends": {

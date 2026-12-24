@@ -31,11 +31,18 @@ data class Speaker(
     val material: String,
 )
 
-/** A place a display's sound comes from: the middle of a speaker, and the channel it plays. */
+/**
+ * A place a display's sound comes from: the middle of a speaker, and the channel it plays.
+ *
+ * @property box the speaker's own blocks. The point is inside them, so a check for walls between the
+ * listener and the point must skip these.
+ */
 data class SoundPoint(
     val speakerId: UUID,
-    val x: Double,
-    val y: Double,
-    val z: Double,
+    val box: BlockBox,
     val channel: SpeakerChannel,
-)
+) {
+    val x: Double get() = box.centerX
+    val y: Double get() = box.centerY
+    val z: Double get() = box.centerZ
+}

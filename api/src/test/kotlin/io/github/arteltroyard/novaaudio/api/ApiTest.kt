@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class ApiTest {
     private val types = listOf(
-        NovaAudio::class.java, DisplayProvider::class.java, DisplayInfo::class.java, BlockBox::class.java,
+        NovaAudio::class.java, NovaAudioClient::class.java, SpeakerMix::class.java, SpeakerLevel::class.java, DisplayProvider::class.java, DisplayInfo::class.java, BlockBox::class.java,
         SpeakerSide::class.java, SpeakerChannel::class.java, Speaker::class.java, SoundPoint::class.java,
         Speakers::class.java, ChangeResult::class.java, SpeakerChange::class.java, SpeakerChange.Type::class.java,
     )
