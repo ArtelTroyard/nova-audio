@@ -8,7 +8,9 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -20,12 +22,14 @@ import net.minecraft.world.phys.Vec3
 
 /** Plays the whole way of a speaker with a player in a real world, on a server that also runs Nova Display. */
 class SpeakerGameTest {
+    private val wool by lazy { BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:black_wool")) }
+
     @GameTest
     fun selectCreateProtectDelete(helper: GameTestHelper) {
         val level = helper.level
         val bottom = helper.absolutePos(BlockPos(2, 1, 2))
         val top = bottom.above()
-        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, Blocks.BLACK_WOOL.defaultBlockState()) }
+        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, wool.defaultBlockState()) }
 
         @Suppress("DEPRECATION", "removal")
         val player = helper.makeMockServerPlayerInLevel()
@@ -44,7 +48,7 @@ class SpeakerGameTest {
         check(speaker.side == SpeakerSide.LEFT && speaker.box.minY == bottom.y && speaker.box.maxY == top.y) { "Wrong speaker: $speaker" }
 
         player.gameMode.destroyBlock(top)
-        check(level.getBlockState(top).`is`(Blocks.BLACK_WOOL)) { "A speaker block could be broken." }
+        check(level.getBlockState(top).`is`(wool)) { "A speaker block could be broken." }
 
         // This player isn't an operator.
         run(player, "audio reload")
@@ -62,7 +66,7 @@ class SpeakerGameTest {
         val level = helper.level
         val bottom = helper.absolutePos(BlockPos(2, 1, 2))
         val top = bottom.above()
-        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, Blocks.BLACK_WOOL.defaultBlockState()) }
+        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, wool.defaultBlockState()) }
 
         @Suppress("DEPRECATION", "removal")
         val player = helper.makeMockServerPlayerInLevel()
