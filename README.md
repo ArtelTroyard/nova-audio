@@ -44,6 +44,22 @@ Supported Minecraft versions will be listed here when the first build is ready.
 - **[Nova Display on CurseForge](https://www.curseforge.com/minecraft/mc-mods/nova-display)**: downloads
 - **[Ideas and questions](https://github.com/ArtelTroyard/nova-display/discussions)**: share them in the Nova Display discussions
 
+## For developers
+
+The first code covers the separate part of Nova Audio: selecting and saving speakers, the `/audio`
+commands, the `novaaudio.*` permissions, and an API that Nova Display will connect to later. Speakers
+make no sound yet.
+
+- `api`: what other mods can use, starting with `NovaAudio.connectDisplays` and `Speakers.soundPoints`
+- `core`: rules, commands, config and saving, without any loader or Minecraft code
+- `platform/fabric`: the Fabric side, for Minecraft 26.3
+
+Building needs Java 25 and a Nova Display jar for the in-world tests:
+
+```
+./gradlew build -PnovaDisplayJar=/path/to/novadisplay-fabric-26.3-<version>.jar
+```
+
 ## AI disclosure
 
 Nova Audio is developed with help from AI tools, mainly Anthropic's Claude, which is used to write

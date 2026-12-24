@@ -1,0 +1,14 @@
+package io.github.arteltroyard.novaaudio.core
+
+import io.github.arteltroyard.novaaudio.api.BlockBox
+
+/** The shape of a speaker: a stack of two blocks. */
+object SpeakerRules {
+    const val HEIGHT = 2
+
+    fun hasSpeakerShape(box: BlockBox): Boolean = box.sizeX == 1 && box.sizeZ == 1 && box.sizeY == HEIGHT
+}
+
+/** Every block of the box. Only call this on a box with a known, small size. */
+fun BlockBox.points(): List<BlockPoint> =
+    (minX..maxX).flatMap { x -> (minY..maxY).flatMap { y -> (minZ..maxZ).map { z -> BlockPoint(world, x, y, z) } } }

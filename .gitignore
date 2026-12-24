@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+build/
+run/
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+hs_err_*.log

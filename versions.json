@@ -1,0 +1,13 @@
+{
+  "active": "26.3",
+  "versions": {
+    "26.3": {
+      "minecraft.version": "26.3",
+      "minecraft.dependency": "~26.3-",
+      "java.version": "25",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.5",
+      "fabric.api.version": "0.160.5+26.3"
+    }
+  }
+}

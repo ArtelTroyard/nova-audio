@@ -1,0 +1,343 @@
+package io.github.arteltroyard.novaaudio.core
+
+import io.github.arteltroyard.novaaudio.api.ChangeResult
+import io.github.arteltroyard.novaaudio.api.NovaAudio
+import io.github.arteltroyard.novaaudio.api.Speaker
+import io.github.arteltroyard.novaaudio.api.SpeakerChange
+import io.github.arteltroyard.novaaudio.api.SpeakerChannel
+import io.github.arteltroyard.novaaudio.api.SpeakerSide.LEFT
+import io.github.arteltroyard.novaaudio.api.SpeakerSide.RIGHT
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.UUID
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Runs whole commands against a pretend server and a pretend Nova Display. */
+class AudioServerTest {
+    private val folder: Path = Files.createTempDirectory("novaaudio")
+    private val platform = FakePlatform()
+    private val settings = AudioSettings(folder.resolve("config.toml")).also { check(it.reload()) }
+    private val displays = FakeDisplays()
+    private val owner = player("owner")
+    private val stranger = player("stranger")
+    private val operator = player("operator", operator = true)
+    private val text = settings.messages
+    private var connection: AutoCloseable? = null
+    private lateinit var server: AudioServer
+
+    @BeforeTest
+    fun start() {
+        server = AudioServer(platform, settings, folder.resolve("world")).also { it.start() }
+    }
+
+    @AfterTest
+    fun stop() {
+        connection?.close()
+        server.stop()
+        folder.toFile().deleteRecursively()
+    }
+
+    private fun player(name: String, operator: Boolean = false) =
+        FakePlayer(name, operator).also { platform.players[it.playerId] = it }
+
+    private fun connect() { connection = NovaAudio.connectDisplays(displays) }
+
+    /** Builds a wool stack at [x] and selects it with real clicks. */
+    private fun select(actor: FakePlayer, x: Int, z: Int = 5) {
+        val bottom = BlockPoint(WORLD, x, 64, z)
+        val top = bottom.copy(y = 65)
+        platform.blocks[bottom] = WOOL
+        platform.blocks[top] = WOOL
+        assertTrue(server.clicks.leftClick(actor, AXE, bottom, WOOL))
+        assertTrue(server.clicks.rightClick(actor, AXE, false, top, WOOL))
+    }
+
+    private fun fails(actor: FakePlayer, message: Message, vararg args: Any, command: () -> Boolean) {
+        val before = server.speakers.all()
+        assertFalse(command())
+        assertEquals(text.format(message, *args), actor.received.last())
+        assertEquals(before, server.speakers.all())
+    }
+
+    private fun only(): Speaker = server.speakers.all().single()
+
+    // Without Nova Display's side
+
+    @Test
+    fun `a speaker without a display can be made and deleted`() {
+        select(owner, 10)
+        assertTrue(server.commands.create(owner, null, LEFT))
+        assertEquals(LEFT, only().side)
+        assertEquals(SpeakerChannel.LEFT, only().channel)
+        assertNull(only().displayId)
+
+        owner.target = BlockPoint(WORLD, 10, 65, 5)
+        assertTrue(server.commands.info(owner, "this"))
+        assertTrue(server.commands.delete(owner, "this"))
+        assertEquals(emptyList(), server.speakers.all())
+    }
+
+    @Test
+    fun `each player gets one left and one right speaker without a display`() {
+        select(owner, 10); assertTrue(server.commands.create(owner, null, LEFT))
+        select(owner, 12); fails(owner, Message.SIDE_TAKEN_UNLINKED, "left") { server.commands.create(owner, null, LEFT) }
+        assertTrue(server.commands.create(owner, null, RIGHT))
+        select(stranger, 14); assertTrue(server.commands.create(stranger, null, LEFT))
+    }
+
+    @Test
+    fun `naming a display needs a connection`() {
+        select(owner, 5)
+        fails(owner, Message.DISPLAY_NOT_CONNECTED) { server.commands.create(owner, "this", LEFT) }
+    }
+
+    @Test
+    fun `without a connection Nova Display's nodes decide`() {
+        select(owner, 10)
+        owner.decided["novadisplay.lock"] = false
+        fails(owner, Message.NO_PERMISSION) { server.commands.create(owner, null, LEFT) }
+        owner.decided.clear()
+        assertTrue(server.commands.create(owner, null, LEFT))
+        owner.decided["novadisplay.lock"] = false
+        owner.target = BlockPoint(WORLD, 10, 64, 5)
+        fails(owner, Message.SPEAKER_NOT_ALLOWED) { server.commands.delete(owner, "this") }
+        assertTrue(server.commands.delete(operator, only().id.toString()))
+    }
+
+    // Selecting
+
+    @Test
+    fun `only a complete stack of the right block works`() {
+        fails(owner, Message.NO_SELECTION, AXE, WOOL) { server.commands.create(owner, null, LEFT) }
+        val point = BlockPoint(WORLD, 1, 64, 1)
+        assertTrue(server.clicks.rightClick(owner, AXE, false, point, WOOL))
+        assertEquals(text.format(Message.NO_SELECTION, AXE, WOOL), owner.received.last())
+
+        server.selections.setFirst(owner.playerId, point)
+        server.selections.setSecond(owner.playerId, point.copy(x = 2))
+        fails(owner, Message.WRONG_SHAPE) { server.commands.create(owner, null, LEFT) }
+
+        select(owner, 10)
+        platform.blocks[BlockPoint(WORLD, 10, 65, 5)] = "minecraft:stone"
+        fails(owner, Message.WRONG_MATERIAL, WOOL) { server.commands.create(owner, null, LEFT) }
+    }
+
+    @Test
+    fun `other clicks are left alone`() {
+        val point = BlockPoint(WORLD, 1, 64, 1)
+        assertFalse(server.clicks.leftClick(owner, "minecraft:shears", point, WOOL))
+        assertFalse(server.clicks.leftClick(owner, AXE, point, "minecraft:black_concrete"))
+        owner.decided["novaaudio.create"] = false
+        assertFalse(server.clicks.leftClick(owner, AXE, point, WOOL))
+        assertEquals(emptyList(), owner.received)
+    }
+
+    @Test
+    fun `clearing a selection still lets Nova Display see the click`() {
+        select(owner, 10)
+        assertFalse(server.clicks.rightClick(owner, AXE, true, BlockPoint(WORLD, 0, 0, 0), "minecraft:dirt"))
+        assertEquals(text.format(Message.SELECTION_CLEARED), owner.received.last())
+        assertNull(server.selections.box(owner.playerId))
+    }
+
+    @Test
+    fun `a selection doesn't reach across worlds`() {
+        server.selections.setFirst(owner.playerId, BlockPoint(WORLD, 1, 64, 1))
+        assertEquals(Message.NO_SELECTION, server.selections.setSecond(owner.playerId, BlockPoint("minecraft:the_nether", 1, 65, 1)))
+    }
+
+    // With Nova Display's side
+
+    @Test
+    fun `a display gets one left and one right speaker`() {
+        connect()
+        val display = displays.add(owner.playerId, "cinema")
+        owner.target = BlockPoint(WORLD, 1, 65, 0)
+        select(owner, -3); assertTrue(server.commands.create(owner, "this", LEFT))
+        select(owner, 7); fails(owner, Message.SIDE_TAKEN, "left") { server.commands.create(owner, "this", LEFT) }
+        assertTrue(server.commands.create(owner, "this", RIGHT))
+
+        val points = server.speakers.soundPoints(display.id).associateBy { it.channel }
+        assertEquals(setOf(SpeakerChannel.LEFT, SpeakerChannel.RIGHT), points.keys)
+        val left = points.getValue(SpeakerChannel.LEFT)
+        assertEquals(listOf(-2.5, 65.0, 5.5), listOf(left.x, left.y, left.z))
+    }
+
+    @Test
+    fun `a speaker can't be made without its display`() {
+        connect()
+        select(owner, 5)
+        fails(owner, Message.DISPLAY_NEEDED, "left") { server.commands.create(owner, null, LEFT) }
+        fails(owner, Message.NO_DISPLAY) { server.commands.create(owner, "this", LEFT) }
+    }
+
+    @Test
+    fun `the display's own rules apply`() {
+        connect()
+        displays.add(owner.playerId, "cinema")
+        stranger.target = BlockPoint(WORLD, 1, 65, 0)
+        select(stranger, 5)
+        fails(stranger, Message.DISPLAY_NOT_ALLOWED) { server.commands.create(stranger, "this", LEFT) }
+        fails(stranger, Message.NO_DISPLAY) { server.commands.create(stranger, "cinema", LEFT) }
+        displays.staff += stranger.playerId
+        displays.remote += stranger.playerId
+        assertTrue(server.commands.create(stranger, "cinema", LEFT))
+        // The owner of the display may delete it, though somebody else made it.
+        owner.target = BlockPoint(WORLD, 5, 64, 5)
+        assertTrue(server.commands.delete(owner, "this"))
+    }
+
+    @Test
+    fun `distance, linked displays and a shared block are refused`() {
+        connect()
+        displays.add(owner.playerId, "cinema")
+        displays.add(owner.playerId, "pair", x = 100, linked = true)
+        displays.remote += owner.playerId
+        // The screen ends at x = 3, so x = 28 leaves 24 blocks between and x = 29 leaves 25.
+        select(owner, 29, z = 0); fails(owner, Message.TOO_FAR, "24") { server.commands.create(owner, "cinema", LEFT) }
+        select(owner, 28, z = 0); assertTrue(server.commands.create(owner, "cinema", LEFT))
+        select(owner, 105); fails(owner, Message.DISPLAY_LINKED) { server.commands.create(owner, "pair", LEFT) }
+        select(owner, 28, z = 0); fails(owner, Message.OVERLAP) { server.commands.create(owner, "cinema", RIGHT) }
+        displays.material = WOOL
+        select(owner, 5); fails(owner, Message.MATERIAL_CONFLICT, WOOL) { server.commands.create(owner, "cinema", RIGHT) }
+    }
+
+    @Test
+    fun `speakers go silent while linked and go away with their display`() {
+        connect()
+        val display = displays.add(owner.playerId, "cinema")
+        owner.target = BlockPoint(WORLD, 1, 65, 0)
+        select(owner, 5); assertTrue(server.commands.create(owner, "this", LEFT))
+        displays.displays[display.id] = display.copy(linked = true)
+        assertEquals(emptyList(), server.speakers.soundPoints(display.id))
+        assertEquals(1, server.speakers.ofDisplay(display.id).size)
+        displays.displays[display.id] = display
+        assertEquals(1, server.speakers.soundPoints(display.id).size)
+
+        displays.displays.clear()
+        NovaAudio.displayRemoved(display.id)
+        assertEquals(emptyList(), server.speakers.all())
+        assertEquals(emptyList(), server.speakers.soundPoints(display.id))
+    }
+
+    @Test
+    fun `the menu can change the channel for a player who may`() {
+        connect()
+        val display = displays.add(owner.playerId, "cinema")
+        owner.target = BlockPoint(WORLD, 1, 65, 0)
+        select(owner, 5); assertTrue(server.commands.create(owner, "this", LEFT))
+        val id = only().id
+        val seen = ArrayList<SpeakerChange>()
+        server.speakers.onChange { seen += it }.use {
+            assertEquals(ChangeResult.NOT_ALLOWED, server.speakers.setChannel(stranger.playerId, id, SpeakerChannel.BOTH))
+            owner.decided["novaaudio.settings"] = false
+            assertEquals(ChangeResult.NOT_ALLOWED, server.speakers.setChannel(owner.playerId, id, SpeakerChannel.BOTH))
+            owner.decided.clear()
+            assertEquals(ChangeResult.NOT_FOUND, server.speakers.setChannel(UUID.randomUUID(), id, SpeakerChannel.BOTH))
+            assertEquals(ChangeResult.NOT_FOUND, server.speakers.setChannel(owner.playerId, UUID.randomUUID(), SpeakerChannel.BOTH))
+            assertEquals(ChangeResult.OK, server.speakers.setChannel(owner.playerId, id, SpeakerChannel.BOTH))
+        }
+        assertEquals(listOf(SpeakerChange.Type.CHANGED), seen.map { it.type })
+        assertEquals(SpeakerChannel.BOTH, server.speakers.soundPoints(display.id).single().channel)
+    }
+
+    // Permissions
+
+    @Test
+    fun `every command checks its permission`() {
+        select(owner, 10); assertTrue(server.commands.create(owner, null, LEFT))
+        owner.target = BlockPoint(WORLD, 10, 64, 5)
+        fails(owner, Message.NO_PERMISSION) { server.commands.list(owner, 1) }
+        fails(owner, Message.NO_PERMISSION) { server.commands.reload(owner) }
+        listOf("create", "delete", "info").forEach { owner.decided["novaaudio.$it"] = false }
+        fails(owner, Message.NO_PERMISSION) { server.commands.create(owner, null, RIGHT) }
+        fails(owner, Message.NO_PERMISSION) { server.commands.delete(owner, "this") }
+        fails(owner, Message.NO_PERMISSION) { server.commands.info(owner, "this") }
+        assertTrue(server.commands.list(operator, 1))
+        assertTrue(server.commands.reload(operator))
+    }
+
+    @Test
+    fun `another player's speaker id tells a player nothing`() {
+        select(owner, 10); assertTrue(server.commands.create(owner, null, LEFT))
+        val id = only().id.toString()
+        fails(stranger, Message.NO_SPEAKER) { server.commands.info(stranger, id) }
+        fails(stranger, Message.NO_SPEAKER) { server.commands.delete(stranger, id) }
+        fails(stranger, Message.NO_SPEAKER) { server.commands.delete(stranger, "nonsense") }
+        assertEquals(emptyList(), server.commands.suggestSpeakers(stranger))
+        assertEquals(listOf(id), server.commands.suggestSpeakers(owner))
+        stranger.target = BlockPoint(WORLD, 10, 64, 5)
+        fails(stranger, Message.SPEAKER_NOT_ALLOWED) { server.commands.delete(stranger, "this") }
+    }
+
+    @Test
+    fun `the console can do everything but create`() {
+        select(owner, 10); assertTrue(server.commands.create(owner, null, LEFT))
+        val console = FakeConsole()
+        assertFalse(server.commands.create(console, null, LEFT))
+        assertTrue(server.commands.list(console, 99))
+        assertTrue(server.commands.info(console, only().id.toString()))
+        assertTrue(server.commands.delete(console, only().id.toString()))
+        assertTrue(server.commands.list(console, 1))
+        assertEquals(text.format(Message.LIST_EMPTY), console.received.last())
+    }
+
+    // Keeping and cleaning up
+
+    @Test
+    fun `speakers survive a restart`() {
+        select(owner, 10); server.commands.create(owner, null, LEFT)
+        select(owner, 12); server.commands.create(owner, null, RIGHT)
+        val before = server.speakers.all().toSet()
+        server.stop()
+        start()
+        assertEquals(before, server.speakers.all().toSet())
+        assertEquals(2, before.size)
+    }
+
+    @Test
+    fun `a broken file is kept, not overwritten`() {
+        server.stop()
+        val world = Files.createDirectories(folder.resolve("world"))
+        world.resolve("speakers.json").writeText("{ \"format\": 1, \"speakers\": [ {")
+        start()
+        assertEquals(emptyList(), server.speakers.all())
+        val kept = Files.list(world).use { files -> files.filter { ".broken-" in it.fileName.toString() }.toList() }
+        assertEquals("{ \"format\": 1, \"speakers\": [ {", kept.single().readText())
+    }
+
+    @Test
+    fun `a speaker goes away only when all its blocks are known to be gone`() {
+        select(owner, 10); server.commands.create(owner, null, LEFT)
+        val bottom = BlockPoint(WORLD, 10, 64, 5)
+        val top = BlockPoint(WORLD, 10, 65, 5)
+        platform.blocks[bottom] = "minecraft:air"
+        server.removeMissing()
+        assertEquals(1, server.speakers.all().size)
+        platform.blocks[top] = null
+        server.removeMissing()
+        assertEquals(1, server.speakers.all().size)
+        platform.blocks[top] = "minecraft:air"
+        server.removeMissing()
+        assertEquals(0, server.speakers.all().size)
+    }
+
+    @Test
+    fun `changing the block in the config keeps existing speakers`() {
+        select(owner, 10); server.commands.create(owner, null, LEFT)
+        val file = folder.resolve("config.toml")
+        file.writeText(file.readText().replace("base_material = \"$WOOL\"", "base_material = \"minecraft:red_wool\""))
+        assertTrue(server.commands.reload(operator))
+        assertEquals("minecraft:red_wool", settings.config.speakerMaterial)
+        server.removeMissing()
+        assertEquals(1, server.speakers.all().size)
+    }
+}
