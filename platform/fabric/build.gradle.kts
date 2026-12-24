@@ -43,7 +43,7 @@ fabricApi {
     }
 }
 providers.gradleProperty("novaDisplayJar").orNull?.let { jar ->
-    dependencies { "gametestRuntimeOnly"(files(jar)) }
+    loom.runs.configureEach { vmArg("-Dfabric.addMods=$jar") }
 }
 
 java {
