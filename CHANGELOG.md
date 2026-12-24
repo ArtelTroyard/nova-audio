@@ -13,6 +13,10 @@ For Fabric on Minecraft 26.3, with Nova Display installed. Installing it needs a
 - Speakers are saved in the world folder, in `novaaudio/speakers.json`
 - A config file, `config/novaaudio/config.toml`. `/audio reload` applies changes without a restart
 - An API that Nova Display will use to share its displays and read where their speakers are
+- An API for the sound in a player's game. For each display it says where the sound comes from, how loud
+  every speaker is, and how much the screen is lowered
+- Servers tell the games of nearby players about speakers, and only when something changes. Players need
+  Nova Audio in their own game for this
 
 ## Good to know
 

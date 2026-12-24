@@ -17,6 +17,9 @@
   "entrypoints": {
     "main": [
       "io.github.arteltroyard.novaaudio.platform.fabric.NovaAudioFabric"
+    ],
+    "client": [
+      "io.github.arteltroyard.novaaudio.platform.fabric.client.NovaAudioFabricClient"
     ]
   },
   "depends": {

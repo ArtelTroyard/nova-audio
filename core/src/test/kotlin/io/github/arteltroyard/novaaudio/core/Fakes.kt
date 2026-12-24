@@ -33,6 +33,13 @@ class FakePlatform : Platform {
     override fun blockAt(point: BlockPoint): String? = if (point in blocks) blocks[point] else "minecraft:air"
     override fun player(playerId: UUID): Actor? = players[playerId]
     override fun playerName(playerId: UUID): String? = players[playerId]?.name
+
+    /** The players whose game has Nova Audio, and where they are. */
+    val listening = HashMap<UUID, BlockPoint>()
+    val sent = ArrayList<Pair<UUID, ByteArray>>()
+    override val loadDistance = 64.0
+    override fun listeners() = listening.map { (id, position) -> Listener(id, position) }
+    override fun sendSoundPoints(playerId: UUID, data: ByteArray) { sent += playerId to data }
 }
 
 /** Stands in for Nova Display. */

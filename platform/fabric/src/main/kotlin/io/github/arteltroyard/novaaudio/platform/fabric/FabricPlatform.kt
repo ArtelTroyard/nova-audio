@@ -3,7 +3,9 @@ package io.github.arteltroyard.novaaudio.platform.fabric
 import io.github.arteltroyard.novaaudio.core.Actor
 import io.github.arteltroyard.novaaudio.core.BlockPoint
 import io.github.arteltroyard.novaaudio.core.Fallback
+import io.github.arteltroyard.novaaudio.core.Listener
 import io.github.arteltroyard.novaaudio.core.Platform
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
@@ -26,6 +28,18 @@ class FabricPlatform(private val server: MinecraftServer) : Platform {
     override fun player(playerId: UUID): Actor? = server.playerList.getPlayer(playerId)?.let(::PlayerActor)
 
     override fun playerName(playerId: UUID): String? = server.playerList.getPlayer(playerId)?.name?.string
+
+    /** The distance up to which Nova Display tells players about a display. */
+    override val loadDistance: Double
+        get() = minOf(server.playerList.viewDistance, server.playerList.simulationDistance) * 16.0
+
+    override fun listeners(): List<Listener> = server.playerList.players
+        .filter { ServerPlayNetworking.canSend(it, SoundPointsPayload.TYPE) }
+        .map { Listener(it.uuid, it.level().point(it.blockPosition())) }
+
+    override fun sendSoundPoints(playerId: UUID, data: ByteArray) {
+        server.playerList.getPlayer(playerId)?.let { ServerPlayNetworking.send(it, SoundPointsPayload(data)) }
+    }
 }
 
 /** A player on a Fabric server. */

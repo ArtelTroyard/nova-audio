@@ -35,11 +35,12 @@ dependencies {
 // Tests that play with a player in a real world. "build" runs them too. Nova Audio needs Nova Display to
 // start, so pass its jar:
 //   ./gradlew build -PnovaDisplayJar=/path/to/novadisplay-fabric-26.3-<version>.jar
+// "runClientGameTest" does the same with a whole game, so it needs a screen. "build" doesn't run it.
 fabricApi {
     configureTests {
         createSourceSet = true
         modId = "novaaudio-gametest"
-        enableClientGameTests = false
+        enableClientGameTests = true
         eula = true
     }
 }

@@ -48,9 +48,9 @@ Supported Minecraft versions will be listed here when the first build is ready.
 
 The first code covers the separate part of Nova Audio: selecting and saving speakers, the `/audio`
 commands, the `novaaudio.*` permissions, and an API that Nova Display will connect to later. Speakers
-make no sound yet.
+make no sound yet. [How Nova Display connects](docs/display-api.md) explains the API.
 
-- `api`: what other mods can use, starting with `NovaAudio.connectDisplays` and `Speakers.soundPoints`
+- `api`: what other mods can use, starting with `NovaAudio` on the server and `NovaAudioClient` in the game
 - `core`: rules, commands, config and saving, without any loader or Minecraft code
 - `platform/fabric`: the Fabric side, for Minecraft 26.3
 

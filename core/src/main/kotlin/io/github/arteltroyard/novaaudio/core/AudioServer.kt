@@ -38,9 +38,7 @@ class AudioServer(
         override fun soundPoints(displayId: UUID): List<SoundPoint> {
             val display = AudioHolder.displays?.byId(displayId)
             if (display == null || display.linked) return emptyList()
-            return registry.ofDisplay(displayId).map {
-                SoundPoint(it.id, it.box.centerX, it.box.centerY, it.box.centerZ, it.channel)
-            }
+            return registry.ofDisplay(displayId).map { SoundPoint(it.id, it.box, it.channel) }
         }
 
         override fun setChannel(playerId: UUID, speakerId: UUID, channel: SpeakerChannel): ChangeResult {
@@ -49,6 +47,15 @@ class AudioServer(
             if (!access.mayChangeSettings(actor) || !access.mayEdit(actor, speaker)) return ChangeResult.NOT_ALLOWED
             if (speaker.channel != channel) registry.put(speaker.copy(channel = channel))
             return ChangeResult.OK
+        }
+    }
+
+    /** Keeps the games of nearby players up to date. */
+    val sync = SoundPointSync(platform) {
+        val provider = AudioHolder.displays
+        registry.all().mapNotNull { it.displayId }.distinct().mapNotNull { id ->
+            val points = speakers.soundPoints(id)
+            if (points.isEmpty()) null else provider?.byId(id)?.let { DisplaySound(id, it.box, points) }
         }
     }
 
