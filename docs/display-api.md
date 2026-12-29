@@ -4,7 +4,7 @@ Nova Display makes all the sound. Nova Audio tells it where a display's speakers
 is for the player. There are two sides, and both are optional for Nova Display: without Nova Audio, or
 without speakers, a display sounds exactly as it does today.
 
-Nova Display doesn't use this API yet. It can still change until the first release.
+Nova Display uses this API from 1.0.2-beta.2 on, on Fabric 26.3. It can still change until the first release.
 
 ## Setup
 

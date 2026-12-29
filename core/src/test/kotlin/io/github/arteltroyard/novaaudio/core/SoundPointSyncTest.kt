@@ -38,7 +38,7 @@ class SoundPointSyncTest {
 
     private fun addSpeaker(display: DisplayInfo, x: Int, side: SpeakerSide): UUID {
         displays.remote += owner.playerId
-        listOf(64, 65).forEach { platform.blocks[BlockPoint(WORLD, x, it, 5)] = WOOL }
+        listOf(64, 65).forEach { platform.blocks[BlockPoint(WORLD, x, it, 5)] = CONCRETE }
         server.selections.setFirst(owner.playerId, BlockPoint(WORLD, x, 64, 5))
         server.selections.setSecond(owner.playerId, BlockPoint(WORLD, x, 65, 5))
         check(server.commands.create(owner, display.name, side)) { owner.received.last() }

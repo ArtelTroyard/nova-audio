@@ -50,14 +50,14 @@ class AudioServerTest {
 
     private fun connect() { connection = NovaAudio.connectDisplays(displays) }
 
-    /** Builds a wool stack at [x] and selects it with real clicks. */
+    /** Builds a concrete stack at [x] and selects it with real clicks. */
     private fun select(actor: FakePlayer, x: Int, z: Int = 5) {
         val bottom = BlockPoint(WORLD, x, 64, z)
         val top = bottom.copy(y = 65)
-        platform.blocks[bottom] = WOOL
-        platform.blocks[top] = WOOL
-        assertTrue(server.clicks.leftClick(actor, AXE, bottom, WOOL))
-        assertTrue(server.clicks.rightClick(actor, AXE, false, top, WOOL))
+        platform.blocks[bottom] = CONCRETE
+        platform.blocks[top] = CONCRETE
+        assertTrue(server.clicks.leftClick(actor, AXE, bottom, CONCRETE))
+        assertTrue(server.clicks.rightClick(actor, AXE, false, top, CONCRETE))
     }
 
     private fun fails(actor: FakePlayer, message: Message, vararg args: Any, command: () -> Boolean) {
@@ -116,10 +116,10 @@ class AudioServerTest {
 
     @Test
     fun `only a complete stack of the right block works`() {
-        fails(owner, Message.NO_SELECTION, AXE, WOOL) { server.commands.create(owner, null, LEFT) }
+        fails(owner, Message.NO_SELECTION, AXE, CONCRETE) { server.commands.create(owner, null, LEFT) }
         val point = BlockPoint(WORLD, 1, 64, 1)
-        assertTrue(server.clicks.rightClick(owner, AXE, false, point, WOOL))
-        assertEquals(text.format(Message.NO_SELECTION, AXE, WOOL), owner.received.last())
+        assertTrue(server.clicks.rightClick(owner, AXE, false, point, CONCRETE))
+        assertEquals(text.format(Message.NO_SELECTION, AXE, CONCRETE), owner.received.last())
 
         server.selections.setFirst(owner.playerId, point)
         server.selections.setSecond(owner.playerId, point.copy(x = 2))
@@ -127,16 +127,16 @@ class AudioServerTest {
 
         select(owner, 10)
         platform.blocks[BlockPoint(WORLD, 10, 65, 5)] = "minecraft:stone"
-        fails(owner, Message.WRONG_MATERIAL, WOOL) { server.commands.create(owner, null, LEFT) }
+        fails(owner, Message.WRONG_MATERIAL, CONCRETE) { server.commands.create(owner, null, LEFT) }
     }
 
     @Test
     fun `other clicks are left alone`() {
         val point = BlockPoint(WORLD, 1, 64, 1)
-        assertFalse(server.clicks.leftClick(owner, "minecraft:shears", point, WOOL))
+        assertFalse(server.clicks.leftClick(owner, "minecraft:shears", point, CONCRETE))
         assertFalse(server.clicks.leftClick(owner, AXE, point, "minecraft:black_concrete"))
         owner.decided["novaaudio.create"] = false
-        assertFalse(server.clicks.leftClick(owner, AXE, point, WOOL))
+        assertFalse(server.clicks.leftClick(owner, AXE, point, CONCRETE))
         assertEquals(emptyList(), owner.received)
     }
 
@@ -213,13 +213,13 @@ class AudioServerTest {
         connect()
         displays.add(owner.playerId, "cinema")
         owner.target = BlockPoint(WORLD, 1, 65, 0)
-        displays.material = WOOL
+        displays.material = CONCRETE
         val point = BlockPoint(WORLD, 5, 64, 5)
-        assertFalse(server.clicks.leftClick(owner, AXE, point, WOOL))
-        assertFalse(server.clicks.rightClick(owner, AXE, false, point.copy(y = 65), WOOL))
+        assertFalse(server.clicks.leftClick(owner, AXE, point, CONCRETE))
+        assertFalse(server.clicks.rightClick(owner, AXE, false, point.copy(y = 65), CONCRETE))
         assertEquals(emptyList(), owner.received)
         // Nothing can be selected then, so the command has to say why.
-        fails(owner, Message.MATERIAL_CONFLICT, WOOL) { server.commands.create(owner, "this", LEFT) }
+        fails(owner, Message.MATERIAL_CONFLICT, CONCRETE) { server.commands.create(owner, "this", LEFT) }
     }
 
     @Test
@@ -346,18 +346,18 @@ class AudioServerTest {
     fun `only the speaker's own blocks are protected, not what fills a gap`() {
         select(owner, 10); server.commands.create(owner, null, LEFT)
         val top = BlockPoint(WORLD, 10, 65, 5)
-        assertTrue(server.protects(top, WOOL))
+        assertTrue(server.protects(top, CONCRETE))
         assertFalse(server.protects(top, "minecraft:stone"))
-        assertFalse(server.protects(top.copy(y = 66), WOOL))
+        assertFalse(server.protects(top.copy(y = 66), CONCRETE))
         server.commands.delete(owner.also { it.target = top }, "this")
-        assertFalse(server.protects(top, WOOL))
+        assertFalse(server.protects(top, CONCRETE))
     }
 
     @Test
     fun `changing the block in the config keeps existing speakers`() {
         select(owner, 10); server.commands.create(owner, null, LEFT)
         val file = folder.resolve("config.toml")
-        file.writeText(file.readText().replace("base_material = \"$WOOL\"", "base_material = \"minecraft:red_wool\""))
+        file.writeText(file.readText().replace("base_material = \"$CONCRETE\"", "base_material = \"minecraft:red_wool\""))
         assertTrue(server.commands.reload(operator))
         assertEquals("minecraft:red_wool", settings.config.speakerMaterial)
         server.removeMissing()

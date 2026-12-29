@@ -39,7 +39,7 @@ class SpeakerClientTest : FabricClientGameTest {
         val bottom = BlockPos(4, -60, -4)
         server.runCommand("gamemode creative @a")
         server.runCommand("tp @a 4.5 -60 0.5")
-        server.runCommand("fill 4 -60 -4 4 -59 -4 minecraft:black_wool")
+        server.runCommand("fill 4 -60 -4 4 -59 -4 minecraft:gray_concrete")
         server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_axe")
         context.waitTicks(5)
         check(mix() == SpeakerMix.NO_SPEAKERS) { "There is a speaker already: ${mix()}" }

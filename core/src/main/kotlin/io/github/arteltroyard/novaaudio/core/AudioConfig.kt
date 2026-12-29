@@ -20,7 +20,7 @@ data class PermissionNodes(
 /** `config.toml`. */
 data class AudioConfig(
     val selectionMaterial: String = "minecraft:diamond_axe",
-    val speakerMaterial: String = "minecraft:black_wool",
+    val speakerMaterial: String = "minecraft:gray_concrete",
     val maxDistance: Double = 24.0,
     val particles: Boolean = true,
     val particleColor: Int = 0x00FFFF,
