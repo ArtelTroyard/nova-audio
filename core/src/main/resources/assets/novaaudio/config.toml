@@ -6,7 +6,7 @@
 # Keep the tool the same as selection_material in Nova Display's config.
 # Speakers that already exist keep working when base_material changes.
 selection_material = "minecraft:diamond_axe"
-base_material = "minecraft:black_wool"
+base_material = "minecraft:gray_concrete"
 
 # How far a speaker can be from its display, in blocks. Only checked when a speaker is created.
 max_distance = 24.0

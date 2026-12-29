@@ -6,7 +6,7 @@ import io.github.arteltroyard.novaaudio.api.DisplayProvider
 import java.util.UUID
 
 const val WORLD = "minecraft:overworld"
-const val WOOL = "minecraft:black_wool"
+const val CONCRETE = "minecraft:gray_concrete"
 const val AXE = "minecraft:diamond_axe"
 
 class FakePlayer(val name: String, val operator: Boolean = false) : Actor {

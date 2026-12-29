@@ -31,7 +31,7 @@ data class Listener(val playerId: UUID, val position: BlockPoint)
 
 /** What the core needs from the server it runs on. Used on the server thread. */
 interface Platform {
-    /** The block id at [point], such as `minecraft:black_wool`, or `null` when that place isn't loaded. */
+    /** The block id at [point], such as `minecraft:gray_concrete`, or `null` when that place isn't loaded. */
     fun blockAt(point: BlockPoint): String?
 
     /** The online player with [playerId], or `null`. */

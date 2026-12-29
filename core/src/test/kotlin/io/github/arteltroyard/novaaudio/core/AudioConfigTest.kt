@@ -18,7 +18,7 @@ class AudioConfigTest {
             """
             [speaker]
             max_distance = 12
-            base_material = "Black Wool"
+            base_material = "Gray Concrete"
             particles_color = "#ff0000"
             [permissions]
             create = "group.builder"
@@ -26,7 +26,7 @@ class AudioConfigTest {
             """.trimIndent(),
         )
         assertEquals(12.0, parsed.config.maxDistance)
-        assertEquals(WOOL, parsed.config.speakerMaterial)
+        assertEquals(CONCRETE, parsed.config.speakerMaterial)
         assertEquals(0xFF0000, parsed.config.particleColor)
         assertEquals("group.builder", parsed.config.permissions.create)
         assertEquals("novaaudio.delete", parsed.config.permissions.delete)

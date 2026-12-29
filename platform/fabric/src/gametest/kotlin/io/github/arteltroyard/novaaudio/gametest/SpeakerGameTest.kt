@@ -37,14 +37,14 @@ import kotlin.io.path.writeText
 
 /** Plays the whole way of a speaker with a player in a real world, on a server that also runs Nova Display. */
 class SpeakerGameTest {
-    private val wool by lazy { BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:black_wool")) }
+    private val concrete by lazy { BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:gray_concrete")) }
 
     @GameTest
     fun selectCreateProtectDelete(helper: GameTestHelper) {
         val level = helper.level
         val bottom = helper.absolutePos(BlockPos(2, 1, 2))
         val top = bottom.above()
-        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, wool.defaultBlockState()) }
+        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, concrete.defaultBlockState()) }
 
         @Suppress("DEPRECATION", "removal")
         val player = helper.makeMockServerPlayerInLevel()
@@ -63,7 +63,7 @@ class SpeakerGameTest {
         check(speaker.side == SpeakerSide.LEFT && speaker.box.minY == bottom.y && speaker.box.maxY == top.y) { "Wrong speaker: $speaker" }
 
         player.gameMode.destroyBlock(top)
-        check(level.getBlockState(top).`is`(wool)) { "A speaker block could be broken." }
+        check(level.getBlockState(top).`is`(concrete)) { "A speaker block could be broken." }
 
         check(run(player, "audio info this") == 1) { "/audio info this found no speaker." }
         val (found, info) = runFromConsole(level, "audio info ${speaker.id}")
@@ -75,7 +75,7 @@ class SpeakerGameTest {
         check(NovaAudio.speakers.byId(speaker.id) == null) { "The speaker is still there after /audio delete this." }
 
         player.gameMode.destroyBlock(top)
-        check(level.getBlockState(top).isAir) { "The wool stayed protected after the speaker was deleted." }
+        check(level.getBlockState(top).isAir) { "The concrete stayed protected after the speaker was deleted." }
         helper.succeed()
     }
 
@@ -84,7 +84,7 @@ class SpeakerGameTest {
         val level = helper.level
         val bottom = helper.absolutePos(BlockPos(2, 1, 2))
         val top = bottom.above()
-        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, wool.defaultBlockState()) }
+        listOf(bottom, top).forEach { level.setBlockAndUpdate(it, concrete.defaultBlockState()) }
 
         @Suppress("DEPRECATION", "removal")
         val player = helper.makeMockServerPlayerInLevel()
@@ -103,12 +103,12 @@ class SpeakerGameTest {
     fun reloadReadsTheConfigAndIsForOperators(helper: GameTestHelper) {
         val level = helper.level
         val block = helper.absolutePos(BlockPos(2, 1, 2))
-        level.setBlockAndUpdate(block, wool.defaultBlockState())
+        level.setBlockAndUpdate(block, concrete.defaultBlockState())
         val player = player(helper)
         val file = FabricLoader.getInstance().configDir.resolve("novaaudio").resolve("config.toml")
         val original = file.readText()
         try {
-            val changed = original.replace("base_material = \"minecraft:black_wool\"", "base_material = \"minecraft:red_wool\"")
+            val changed = original.replace("base_material = \"minecraft:gray_concrete\"", "base_material = \"minecraft:red_concrete\"")
             check(changed != original) { "The config has no base_material to change." }
             file.writeText(changed)
 
@@ -136,22 +136,22 @@ class SpeakerGameTest {
         val bottom = helper.absolutePos(BlockPos(2, 1, 2))
         val id = speaker(helper, bottom)
         val loose = bottom.east(2)
-        level.setBlockAndUpdate(loose, wool.defaultBlockState())
+        level.setBlockAndUpdate(loose, concrete.defaultBlockState())
 
         level.explode(null, bottom.x + 1.5, bottom.y + 0.5, bottom.z + 0.5, 3f, Level.ExplosionInteraction.TNT)
         check(level.getBlockState(loose).isAir) { "The explosion was too weak to prove anything." }
         listOf(bottom, bottom.above()).forEach {
-            check(level.getBlockState(it).`is`(wool)) { "An explosion broke a speaker block." }
+            check(level.getBlockState(it).`is`(concrete)) { "An explosion broke a speaker block." }
         }
 
         check(NovaAudio.speakers.byId(id) != null) { "The speaker is gone." }
         runFromConsole(level, "audio delete $id")
         level.explode(null, bottom.x + 1.5, bottom.y + 0.5, bottom.z + 0.5, 3f, Level.ExplosionInteraction.TNT)
-        check(level.getBlockState(bottom).isAir) { "The wool stayed protected after the speaker was deleted." }
+        check(level.getBlockState(bottom).isAir) { "The concrete stayed protected after the speaker was deleted." }
         helper.succeed()
     }
 
-    /** One piston pushes, a sticky one pulls. Two more do the same to loose wool, to show that they work. */
+    /** One piston pushes, a sticky one pulls. Two more do the same to loose concrete, to show that they work. */
     @GameTest(maxTicks = 100)
     fun pistonsLeaveSpeakersWhole(helper: GameTestHelper) {
         val level = helper.level
@@ -161,7 +161,7 @@ class SpeakerGameTest {
         speaker(helper, helper.absolutePos(pulled), "right")
         val loosePushed = BlockPos(3, 1, 5)
         val loosePulled = BlockPos(4, 1, 7)
-        listOf(loosePushed, loosePulled).forEach { helper.setBlock(it, wool) }
+        listOf(loosePushed, loosePulled).forEach { helper.setBlock(it, concrete) }
 
         val east = BlockStateProperties.FACING to Direction.EAST
         listOf(pushed, loosePushed).forEach {
@@ -176,11 +176,11 @@ class SpeakerGameTest {
             listOf(pulled, loosePulled).forEach { helper.setBlock(it.west(3), Blocks.AIR) }
         }
         helper.runAfterDelay(35) {
-            helper.assertBlockPresent(wool, loosePushed.east())
-            helper.assertBlockPresent(wool, loosePulled.west())
+            helper.assertBlockPresent(concrete, loosePushed.east())
+            helper.assertBlockPresent(concrete, loosePulled.west())
             listOf(pushed, pulled).forEach {
-                helper.assertBlockPresent(wool, it)
-                helper.assertBlockPresent(wool, it.above())
+                helper.assertBlockPresent(concrete, it)
+                helper.assertBlockPresent(concrete, it.above())
             }
             check(level.getBlockState(helper.absolutePos(pulled.west())).isAir) { "The sticky piston didn't pull back." }
             helper.succeed()
@@ -197,16 +197,16 @@ class SpeakerGameTest {
         player.gameMode.destroyBlock(bottom.above())
         check(level.getBlockState(bottom.above()).isAir) { "A block that isn't part of the speaker couldn't be broken." }
         player.gameMode.destroyBlock(bottom)
-        check(level.getBlockState(bottom).`is`(wool)) { "The rest of the speaker could be broken." }
+        check(level.getBlockState(bottom).`is`(concrete)) { "The rest of the speaker could be broken." }
         helper.succeed()
     }
 
-    /** Nova Display listens the same way. When displays are built from black wool, those clicks are for it. */
+    /** Nova Display listens the same way. When displays are built from gray concrete, those clicks are for it. */
     @GameTest
     fun otherModsGetTheirSelectionClicksFirst(helper: GameTestHelper) {
         val level = helper.level
         val bottom = helper.absolutePos(BlockPos(2, 1, 2))
-        listOf(bottom, bottom.above()).forEach { level.setBlockAndUpdate(it, wool.defaultBlockState()) }
+        listOf(bottom, bottom.above()).forEach { level.setBlockAndUpdate(it, concrete.defaultBlockState()) }
         val player = player(helper)
         var clicks = 0
         AttackBlockCallback.EVENT.register(
@@ -243,7 +243,7 @@ class SpeakerGameTest {
 
     /** Builds a speaker on [bottom] the way a player does, and returns its id. */
     private fun speaker(helper: GameTestHelper, bottom: BlockPos, side: String = "left"): UUID {
-        listOf(bottom, bottom.above()).forEach { helper.level.setBlockAndUpdate(it, wool.defaultBlockState()) }
+        listOf(bottom, bottom.above()).forEach { helper.level.setBlockAndUpdate(it, concrete.defaultBlockState()) }
         val player = player(helper)
         leftClick(player, bottom)
         rightClick(player, bottom.above())

@@ -7,7 +7,7 @@ import java.util.UUID
  *
  * @property ownerId the player who created it.
  * @property displayId the display it plays, or `null` when it was made before Nova Display was connected.
- * @property material the block the speaker was built from, such as `minecraft:black_wool`.
+ * @property material the block the speaker was built from, such as `minecraft:gray_concrete`.
  */
 data class Speaker(
     val id: UUID,
