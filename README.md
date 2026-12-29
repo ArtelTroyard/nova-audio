@@ -13,8 +13,9 @@
 [Nova Display](https://github.com/ArtelTroyard/nova-display). It will let you place speakers around
 your build and link them to a display, so the sound comes from where you put it.
 
-> **Status: coming soon.** There is nothing to download yet, and there is no release date. The plan
-> below may change as work begins.
+> **Status: coming soon.** The first live tests are starting, with an early test build for Fabric on
+> Minecraft 26.3: [1.0.0-beta.1](https://github.com/ArtelTroyard/nova-audio/releases/tag/1.0.0-beta.1).
+> There is no finished version yet and no release date. The plan below may still change.
 
 <div align="center">
   <img src="docs/images/coming-soon.jpg" width="640" alt="Hanging sign with the Nova N mark: Coming soon, come back later">
@@ -35,7 +36,7 @@ need Nova Audio to hear your displays: Nova Display keeps its own sound, includi
 option. Nova Audio is for people who want to build with sound.
 
 The goal is to support the same platforms as Nova Display: Fabric, NeoForge, Forge, Paper and Folia.
-Supported Minecraft versions will be listed here when the first build is ready.
+The first test build is for Fabric on Minecraft 26.3 only, and needs Nova Display 1.0.2-beta.2 or newer.
 
 ## Follow along
 
