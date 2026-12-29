@@ -1,4 +1,4 @@
-# Nova Audio 1.0.0-beta.1 (not released)
+# Nova Audio 1.0.0-beta.1 (test build)
 
 The first code for Nova Audio: speakers that play a display's sound from where you place them. For Fabric on
 Minecraft 26.3, with Nova Display installed. Installing it needs a full server restart.
