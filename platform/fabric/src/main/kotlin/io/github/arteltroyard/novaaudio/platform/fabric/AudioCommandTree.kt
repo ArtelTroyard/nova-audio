@@ -10,6 +10,7 @@ import io.github.arteltroyard.novaaudio.core.Actor
 import io.github.arteltroyard.novaaudio.core.AudioCommands
 import io.github.arteltroyard.novaaudio.core.AudioSettings
 import io.github.arteltroyard.novaaudio.core.Message
+import io.github.arteltroyard.novaaudio.core.word
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.network.chat.Component
@@ -29,10 +30,9 @@ object AudioCommandTree {
             SharedSuggestionProvider.suggest(listOf(AudioCommands.THIS), builder)
         }
         SpeakerSide.entries.forEach { side ->
-            val word = side.name.lowercase()
-            create.then(literal(word).executes(run { create(it.source.actor(), null, side) }))
+            create.then(literal(side.word).executes(run { create(it.source.actor(), null, side) }))
             display.then(
-                literal(word).executes(run { create(it.source.actor(), StringArgumentType.getString(it, "display"), side) }),
+                literal(side.word).executes(run { create(it.source.actor(), StringArgumentType.getString(it, "display"), side) }),
             )
         }
 

@@ -68,7 +68,7 @@ class SpeakerGameTest {
         check(run(player, "audio info this") == 1) { "/audio info this found no speaker." }
         val (found, info) = runFromConsole(level, "audio info ${speaker.id}")
         check(found == 1) { "/audio info failed: $info" }
-        listOf("Speaker ${speaker.id}", "Side: left", "Plays: left channel", "Display: none", "Owner: ${player.name.string}")
+        listOf("Speaker ${speaker.id}", "Side: front left", "Plays: left channel", "Display: none", "Owner: ${player.name.string}")
             .forEach { check(it in info.lines()) { "/audio info doesn't say '$it': $info" } }
 
         check(run(player, "audio delete this") == 1) { "/audio delete this failed." }

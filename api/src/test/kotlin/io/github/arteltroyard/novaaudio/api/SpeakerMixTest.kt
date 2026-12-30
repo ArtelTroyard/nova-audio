@@ -57,6 +57,18 @@ class SpeakerMixTest {
     }
 
     @Test
+    fun `rear speakers only play in the surround layout and leave the screen alone`() {
+        val rear = point(20, SpeakerChannel.REAR_RIGHT)
+        ClientHolder.points = mapOf(display to listOf(left, rear))
+        assertEquals(SpeakerMix.NO_SPEAKERS, mixAt(20.5))
+        assertEquals(
+            SpeakerMix(1.0, 0.0, listOf(SpeakerLevel(rear, 1.0))),
+            NovaAudioClient.mix(display, 20.5, 65.0, 0.5, SpeakerLayout.SURROUND, range),
+        )
+        assertEquals(mixAt(0.5), NovaAudioClient.mix(display, 0.5, 65.0, 0.5, SpeakerLayout.SURROUND, range))
+    }
+
+    @Test
     fun `a range rule can't make a speaker louder than full or break the mix`() {
         ClientHolder.points = mapOf(display to listOf(left, right))
         assertEquals(1.0, NovaAudioClient.mix(display, 0.5, 65.0, 0.5) { 7.0 }.loudestSpeaker)

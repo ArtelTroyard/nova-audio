@@ -10,6 +10,12 @@ interface DisplayProvider {
     /** The display with [id], or `null`. */
     fun byId(id: UUID): DisplayInfo?
 
+    /**
+     * Every display on the server. Nova Audio uses it to find the one closest to a new speaker. An older
+     * Nova Display answers with none, so players then have to look at the display.
+     */
+    fun all(): List<DisplayInfo> = emptyList()
+
     /** The display that [token], a name or an id, stands for in `/display` commands, or `null`. */
     fun byToken(token: String): DisplayInfo?
 

@@ -27,7 +27,7 @@ class SoundPointSync(private val platform: Platform, private val displays: () ->
             val changes = now.filter { (id, points) -> before[id] != points } +
                 (before.keys - now.keys).associateWith { emptyList() }
             changes.entries.chunked(MAX_DISPLAYS).forEach { part ->
-                platform.sendSoundPoints(listener.playerId, SoundPointCodec.encode(part.associate { it.toPair() }))
+                platform.sendSoundPoints(listener.playerId, SoundPointCodec.encode(part.associate { it.toPair() }, listener.format), listener.format)
             }
             if (now.isEmpty()) sent -= listener.playerId else sent[listener.playerId] = now
         }

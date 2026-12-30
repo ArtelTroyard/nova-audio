@@ -20,14 +20,20 @@ interface Actor {
 
     fun send(text: String)
 
+    /** Sends [text] with [buttons] on the line below. */
+    fun send(text: String, buttons: List<ChatButton>)
+
     companion object {
         /** The same reach as `this` in `/display` commands. */
         const val TARGET_DISTANCE = 32.0
     }
 }
 
-/** A player who can hear speakers, and the block they are in. */
-data class Listener(val playerId: UUID, val position: BlockPoint)
+/** A player who can hear speakers, the block they are in, and the newest [SoundPointCodec] format their game reads. */
+data class Listener(val playerId: UUID, val position: BlockPoint, val format: Int = SoundPointCodec.CURRENT)
+
+/** A word in a chat message that runs [command] when clicked. [hint] shows while pointing at it. */
+data class ChatButton(val label: String, val command: String, val hint: String)
 
 /** What the core needs from the server it runs on. Used on the server thread. */
 interface Platform {
@@ -46,6 +52,6 @@ interface Platform {
     /** Every online player whose game has Nova Audio, so can use sound points. */
     fun listeners(): List<Listener>
 
-    /** Sends [data] to [ClientSpeakers.receive] in the game of the player with [playerId]. */
-    fun sendSoundPoints(playerId: UUID, data: ByteArray)
+    /** Sends [data], written in [format], to [ClientSpeakers.receive] in the game of the player with [playerId]. */
+    fun sendSoundPoints(playerId: UUID, data: ByteArray, format: Int)
 }

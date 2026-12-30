@@ -26,6 +26,7 @@ class NovaAudioFabric : ModInitializer {
         settings.reload()
 
         PayloadTypeRegistry.clientboundPlay().register(SoundPointsPayload.TYPE, SoundPointsPayload.CODEC)
+        PayloadTypeRegistry.clientboundPlay().register(SoundPointsPayload.FRONT_ONLY_TYPE, SoundPointsPayload.FRONT_ONLY_CODEC)
         CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
             dispatcher.register(AudioCommandTree.build(settings) { running?.commands })
         }
@@ -61,7 +62,7 @@ class NovaAudioFabric : ModInitializer {
         if (server.tickCount % CLEANUP_TICKS == 0) audio.removeMissing()
         if (server.tickCount % SYNC_TICKS == 0) audio.sync.update()
         if (settings.config.particles && server.tickCount % PARTICLE_TICKS == 0) {
-            SelectionParticles.show(server, audio.selections.ready(), settings.config.particleColor)
+            SelectionParticles.show(server, audio.selections, settings.config.particleColor)
         }
     }
 

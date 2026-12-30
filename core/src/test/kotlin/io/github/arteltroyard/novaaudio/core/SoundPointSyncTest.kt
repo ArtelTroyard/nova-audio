@@ -131,6 +131,34 @@ class SoundPointSyncTest {
     }
 
     @Test
+    fun `rear speakers reach new games, and older ones only get the front`() {
+        platform.listening[owner.playerId] = near
+        addSpeaker(cinema, -3, SpeakerSide.LEFT)
+        val rear = addSpeaker(cinema, 7, SpeakerSide.REAR_LEFT)
+        update()
+        assertEquals(setOf(SpeakerSide.LEFT, SpeakerSide.REAR_LEFT), heard().map { it.side }.toSet())
+        // A rear speaker stays one whatever it plays.
+        server.speakers.setChannel(owner.playerId, rear, SpeakerChannel.BOTH)
+        update()
+        assertEquals(SpeakerSide.REAR_LEFT, heard().single { it.speakerId == rear }.side)
+
+        server.sync.forget(owner.playerId)
+        platform.format = SoundPointCodec.FRONT_ONLY
+        update()
+        assertEquals(1, platform.sent.last().second[0].toInt())
+        assertEquals(listOf(SpeakerSide.LEFT), heard().map { it.side })
+    }
+
+    @Test
+    fun `a speaker this version doesn't know is left out, not the whole message`() {
+        val point = SoundPoint(UUID.randomUUID(), BlockBox(WORLD, 1, 2, 3, 1, 3, 3), SpeakerChannel.LEFT)
+        val data = SoundPointCodec.encode(mapOf(cinema.id to listOf(point, point.copy(speakerId = UUID.randomUUID()))))
+        // Version, count, display id, count, speaker id: then the channel.
+        data[1 + 4 + 16 + 1 + 16] = 99
+        assertEquals(1, SoundPointCodec.decode(data).getValue(cinema.id).size)
+    }
+
+    @Test
     fun `damaged data changes nothing`() {
         platform.listening[owner.playerId] = near
         addSpeaker(cinema, -3, SpeakerSide.LEFT)

@@ -5,7 +5,10 @@ import io.github.arteltroyard.novaaudio.api.NovaAudio
 import io.github.arteltroyard.novaaudio.api.Speaker
 import io.github.arteltroyard.novaaudio.api.SpeakerChange
 import io.github.arteltroyard.novaaudio.api.SpeakerChannel
+import io.github.arteltroyard.novaaudio.api.SpeakerSide
 import io.github.arteltroyard.novaaudio.api.SpeakerSide.LEFT
+import io.github.arteltroyard.novaaudio.api.SpeakerSide.REAR_LEFT
+import io.github.arteltroyard.novaaudio.api.SpeakerSide.REAR_RIGHT
 import io.github.arteltroyard.novaaudio.api.SpeakerSide.RIGHT
 import java.nio.file.Files
 import java.nio.file.Path
@@ -88,7 +91,7 @@ class AudioServerTest {
     @Test
     fun `each player gets one left and one right speaker without a display`() {
         select(owner, 10); assertTrue(server.commands.create(owner, null, LEFT))
-        select(owner, 12); fails(owner, Message.SIDE_TAKEN_UNLINKED, "left") { server.commands.create(owner, null, LEFT) }
+        select(owner, 12); fails(owner, Message.SIDE_TAKEN_UNLINKED, "front left") { server.commands.create(owner, null, LEFT) }
         assertTrue(server.commands.create(owner, null, RIGHT))
         select(stranger, 14); assertTrue(server.commands.create(stranger, null, LEFT))
     }
@@ -162,7 +165,7 @@ class AudioServerTest {
         val display = displays.add(owner.playerId, "cinema")
         owner.target = BlockPoint(WORLD, 1, 65, 0)
         select(owner, -3); assertTrue(server.commands.create(owner, "this", LEFT))
-        select(owner, 7); fails(owner, Message.SIDE_TAKEN, "left") { server.commands.create(owner, "this", LEFT) }
+        select(owner, 7); fails(owner, Message.SIDE_TAKEN, "front left") { server.commands.create(owner, "this", LEFT) }
         assertTrue(server.commands.create(owner, "this", RIGHT))
 
         val points = server.speakers.soundPoints(display.id).associateBy { it.channel }
@@ -290,6 +293,116 @@ class AudioServerTest {
         }
         assertEquals(listOf(SpeakerChange.Type.CHANGED), seen.map { it.type })
         assertEquals(SpeakerChannel.BOTH, server.speakers.soundPoints(display.id).single().channel)
+    }
+
+    // The chat buttons
+
+    /** Clicks a button that chat showed, the way the game does: by running its command. */
+    private fun press(actor: FakePlayer, label: String): Boolean {
+        val words = actor.buttons.getValue(label).removePrefix("/audio create ").split(" ")
+        return server.commands.create(actor, words[0], SpeakerSide.entries.single { it.word == words[1] })
+    }
+
+    @Test
+    fun `a finished selection offers every free place of the closest display`() {
+        connect()
+        val display = displays.add(owner.playerId, "cinema")
+        displays.add(owner.playerId, "far", x = 25)
+        select(owner, -3)
+        assertEquals(text.format(Message.OFFER, "cinema"), owner.received.last())
+        assertEquals(listOf("Front left", "Front right", "Rear left", "Rear right"), owner.buttons.keys.toList())
+        assertEquals(mapOf(owner.playerId to listOf(display.box)), server.selections.highlighted())
+
+        assertTrue(press(owner, "Rear left"))
+        assertEquals(text.format(Message.CREATED_REAR, "rear left", "cinema"), owner.received.last())
+        assertEquals(REAR_LEFT to SpeakerChannel.REAR_LEFT, only().side to only().channel)
+        assertEquals(display.id, only().displayId)
+        assertTrue(server.selections.highlighted().isEmpty())
+        assertFalse(press(owner, "Rear left"))
+
+        owner.buttons.clear()
+        select(owner, 5)
+        assertEquals(listOf("Front left", "Front right", "Rear right"), owner.buttons.keys.toList())
+        assertTrue(press(owner, "Front left"))
+        select(owner, 6); assertTrue(server.commands.create(owner, null, RIGHT))
+        select(owner, 7); assertTrue(server.commands.create(owner, null, REAR_RIGHT))
+        select(owner, 8)
+        assertEquals(text.format(Message.OFFER_FULL, "cinema"), owner.received.last())
+        fails(owner, Message.SIDE_TAKEN, "front right") { server.commands.create(owner, null, RIGHT) }
+    }
+
+    @Test
+    fun `two displays at about the same distance are both offered`() {
+        connect()
+        val a = displays.add(owner.playerId, "a")
+        val b = displays.add(owner.playerId, null, x = 10)
+        select(owner, 6)
+        val unnamed = text.format(Message.DISPLAY_AT, 10, 64, 0)
+        assertEquals(
+            setOf(text.format(Message.OFFER_CHOICE), text.format(Message.OFFER, "a"), text.format(Message.OFFER, unnamed)),
+            owner.received.takeLast(3).toSet(),
+        )
+        assertFalse(server.commands.create(owner, null, LEFT))
+        assertEquals(emptyList(), server.speakers.all())
+        // Looking at one of them settles it.
+        owner.target = BlockPoint(WORLD, 11, 65, 0)
+        assertTrue(server.commands.create(owner, null, LEFT))
+        assertEquals(b.id, only().displayId)
+        assertTrue(a.id != b.id)
+    }
+
+    @Test
+    fun `nobody is offered a display they can't change or that is linked`() {
+        connect()
+        val cinema = displays.add(owner.playerId, "cinema")
+        displays.add(owner.playerId, "pair", x = 10, linked = true)
+        select(stranger, 6)
+        assertEquals(text.format(Message.NO_DISPLAY_NEAR, "24"), stranger.received.last())
+        assertTrue(stranger.buttons.isEmpty())
+        fails(stranger, Message.NO_DISPLAY_NEAR, "24") { server.commands.create(stranger, null, LEFT) }
+        fails(stranger, Message.NO_DISPLAY) { server.commands.create(stranger, cinema.id.toString(), LEFT) }
+
+        select(owner, 7)
+        assertEquals(text.format(Message.OFFER, "cinema"), owner.received.last())
+    }
+
+    @Test
+    fun `staff get their own display first, and are told whose another one is`() {
+        connect()
+        displays.staff += operator.playerId
+        val foreign = displays.add(owner.playerId, "cinema")
+        select(operator, 5)
+        assertEquals(text.format(Message.OFFER, text.format(Message.DISPLAY_OF, "cinema", "owner")), operator.received.last())
+        platform.players -= owner.playerId
+        select(operator, 5)
+        assertEquals(text.format(Message.OFFER, text.format(Message.DISPLAY_OF_OTHER, "cinema")), operator.received.last())
+
+        displays.add(operator.playerId, "mine", x = 15)
+        select(operator, 5)
+        assertEquals(text.format(Message.OFFER, "mine"), operator.received.last())
+        operator.target = BlockPoint(WORLD, 1, 65, 0)
+        assertTrue(server.commands.create(operator, null, LEFT))
+        assertEquals(foreign.id, only().displayId)
+    }
+
+    @Test
+    fun `an older Nova Display gets the typed command instead`() {
+        connect()
+        displays.lists = false
+        displays.add(owner.playerId, "cinema")
+        select(owner, 5)
+        assertEquals(text.format(Message.SECOND_POINT), owner.received.last())
+        fails(owner, Message.DISPLAY_NEEDED, "rear-left") { server.commands.create(owner, null, REAR_LEFT) }
+    }
+
+    @Test
+    fun `whoever may change a display's audio may remove its speakers by id`() {
+        connect()
+        displays.staff += operator.playerId
+        displays.add(owner.playerId, "cinema")
+        select(operator, 5); assertTrue(server.commands.create(operator, null, LEFT))
+        fails(stranger, Message.NO_SPEAKER) { server.commands.delete(stranger, only().id.toString()) }
+        assertTrue(server.commands.delete(owner, only().id.toString()))
     }
 
     // Permissions

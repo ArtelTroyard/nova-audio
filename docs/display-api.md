@@ -22,10 +22,13 @@ NovaAudio.connectDisplays(provider)
 
 | Method | What Nova Display answers |
 | --- | --- |
-| `byId`, `byToken`, `atBlock` | The display, its blocks, and whether it is in a Sync Group |
+| `byId`, `byToken`, `atBlock`, `all` | The display, its blocks, its owner, and whether it is in a Sync Group |
 | `mayEditAudio` | The Audio range rule, with locks, broadcasts, watch parties and lockouts |
 | `isStaff`, `mayUseRemote` | Its own permissions, also when a server renamed them |
 | `isDisplayMaterial` | Whether displays can be built from a block |
+
+`all` is how Nova Audio finds the display closest to a new speaker. Before Nova Display 1.0.2-beta.3 it isn't
+there, and players look at the display instead.
 
 After deleting a display, call `NovaAudio.displayRemoved(id)`. Moving or linking one needs no call: Nova Audio
 asks again every second and tells the games of nearby players what changed.
@@ -42,6 +45,9 @@ so speakers fade out the same way the screen does:
 val mix = NovaAudioClient.mix(displayId, ear.x, ear.y, ear.z) { distance -> AudioRangeGain.of(distance, maxRadius) }
 ```
 
+That covers the front speakers. Pass `SpeakerLayout.SURROUND` before the range rule to get the rear speakers too.
+Nova Audio 1.0.0-beta.1 doesn't have that version of `mix`, so check for `SpeakerSide.REAR_LEFT` first.
+
 | Part of the mix | What to do with it |
 | --- | --- |
 | `screenGain` | Multiply the screen's loudness by it |
@@ -52,6 +58,8 @@ val mix = NovaAudioClient.mix(displayId, ear.x, ear.y, ear.z) { distance -> Audi
 - **Loudness:** `gain` only covers the range. Fading with distance, walls and echo stay with Nova Display.
 - **Walls:** a point is inside the speaker's own blocks. Skip the blocks in `point.box` when checking for walls.
 - **Both channels:** a speaker set to `BOTH` plays left and right mixed together.
+- **Rear channels:** `REAR_LEFT` and `REAR_RIGHT` play the room sound: what differs between left and right. Rear
+  speakers never lower the screen.
 - **Smoothing:** gains are exact for the position asked for, so smooth them like other gains.
 - **Picture-in-picture and fullscreen:** don't ask for a mix. They keep their normal sound.
 - **Staying loaded:** a display that isn't loaded has no sound to give its speakers.

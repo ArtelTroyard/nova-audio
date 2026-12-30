@@ -34,10 +34,15 @@ class AccessRules(private val nodes: () -> PermissionNodes, private val displays
         return isStaff(actor) || (speaker.ownerId == id && actor.has({ displayLock }, Fallback.EVERYONE))
     }
 
-    /** Whether [actor] may name a speaker by its id. Players can always name their own. */
+    /**
+     * Whether [actor] may name a speaker by its id. Players can always name their own, and the ones of displays
+     * they can change: the remove buttons in Nova Display's menu do that.
+     */
     fun mayNameById(actor: Actor, speaker: Speaker): Boolean {
         val id = actor.playerId ?: return true
-        return speaker.ownerId == id || isStaff(actor) || displays()?.mayUseRemote(id) == true
+        val provider = displays()
+        return speaker.ownerId == id || isStaff(actor) || provider?.mayUseRemote(id) == true ||
+            speaker.displayId?.let { provider?.mayEditAudio(id, it) } == true
     }
 
     private fun Actor.has(node: PermissionNodes.() -> String, fallback: Fallback): Boolean =

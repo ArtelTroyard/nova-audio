@@ -26,7 +26,7 @@ class AudioServer(
 
     val selections = SelectionManager()
     val commands = AudioCommands(platform, settings, registry, selections)
-    val clicks = SelectionClicks(settings, selections)
+    val clicks = SelectionClicks(settings, selections) { commands.offer(it) }
 
     override val speakers: Speakers = object : Speakers {
         override fun all(): List<Speaker> = registry.all()
@@ -38,7 +38,7 @@ class AudioServer(
         override fun soundPoints(displayId: UUID): List<SoundPoint> {
             val display = AudioHolder.displays?.byId(displayId)
             if (display == null || display.linked) return emptyList()
-            return registry.ofDisplay(displayId).map { SoundPoint(it.id, it.box, it.channel) }
+            return registry.ofDisplay(displayId).map { SoundPoint(it.id, it.box, it.channel, it.side) }
         }
 
         override fun setChannel(playerId: UUID, speakerId: UUID, channel: SpeakerChannel): ChangeResult {

@@ -21,7 +21,8 @@ object Mixer {
         }
         if (inRange.isEmpty()) return SpeakerMix.NO_SPEAKERS
         // The loudest speaker decides, so the screen fades down smoothly on the way to the first one.
-        val near = inRange.maxOf { it.gain }
+        // Rear speakers only play room sound, so next to one of those the screen stays as loud as it is.
+        val near = inRange.filterNot { it.point.side.isRear }.maxOfOrNull { it.gain } ?: 0.0
         return SpeakerMix(1.0 - (1.0 - LOWERED_SCREEN) * near, near, inRange)
     }
 }

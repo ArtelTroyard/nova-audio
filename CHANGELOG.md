@@ -1,17 +1,28 @@
 # Nova Audio 1.0.0-beta.2
 
-Not released yet. Update the server and every client, then restart the server. No config or saved data changes.
+Not released yet. Update the server and every client, then restart the server. Speakers you already have keep
+working, and the config doesn't change.
 
 ## Added
 
+- **Rear speakers.** A display can have four speakers now: front left, front right, rear left and rear right. With
+  the display in the middle that makes 5 points. Rear speakers play the room sound of a video, and only with 3D
+  audio on Advanced, which needs Nova Display 1.0.2-beta.3
+- **Buttons to link a speaker.** After you select the second block, chat offers every free place around the
+  closest display you can change, and outlines that display. With two displays about equally close, you choose
+- `/audio create rear-left` and `rear-right`. `/audio create <place>` finds the closest display by itself, and
+  `/audio create this <place>` still uses the one you are looking at
 - `/audio unlink <display>` removes all speakers of a display at once. Use `this` for the display or speaker you
   are looking at. It needs `novaaudio.delete` and the right to change that display. The blocks stay
 
 ## Good to know
 
 - With Nova Display 1.0.2-beta.3, 3D audio starts on Standard, so players choose Enhanced to hear speakers.
-  The message after `/audio create` says so too
+  The message after making a speaker says so too
 - Nova Display 1.0.2-beta.3 no longer links displays that have speakers
+- Going back to 1.0.0-beta.1 with rear speakers saved: beta.1 can't read them, so it starts without any speakers
+  and keeps the file under another name. Delete the rear speakers first to avoid that
+- Players with 1.0.0-beta.1 in their game still hear the front speakers on a newer server
 
 # Nova Audio 1.0.0-beta.1 (test build)
 
