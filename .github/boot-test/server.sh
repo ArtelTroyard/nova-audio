@@ -28,7 +28,11 @@ case "$loader" in
     if [ "$loader" = neoforge ]; then maven=https://maven.neoforged.net/releases/net/neoforged/neoforge
     else maven=https://maven.minecraftforge.net/net/minecraftforge/forge; fi
     fetch -o "$server/installer.jar" "$maven/$version/$loader-$version-installer.jar"
-    (cd "$server" && java -jar installer.jar --installServer > installer.log 2>&1) || { tail -n 40 "$server/installer.log"; exit 1; }
+    # The installer gives up on the first download that times out, but keeps what it has.
+    for try in 1 2 3; do
+      (cd "$server" && java -jar installer.jar --installServer > installer.log 2>&1) && break
+      [ "$try" != 3 ] || { tail -n 40 "$server/installer.log"; echo "::error::[$loader $mc] The server didn't install"; exit 1; }
+    done
     start=(bash run.sh nogui) ;;
   paper)
     mods="$server/plugins"; name=paper

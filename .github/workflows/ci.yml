@@ -3,7 +3,9 @@ name: CI
 # Builds every jar and boots each one on a real server next to Nova Display. The newest main version also gets
 # the unit tests, the in-world tests and a real game. Publishes nothing.
 on:
+  # Work branches are checked through their pull request, so nothing runs twice.
   push:
+    branches: [ main ]
     paths-ignore: [ '**.md', 'docs/**' ]
   pull_request:
     branches: [ main ]
