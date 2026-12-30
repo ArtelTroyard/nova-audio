@@ -93,6 +93,8 @@ configure(listOf("fabric", "neoforge", "forge", "paper").mapNotNull { findProjec
         listOf("kotlin", "org.tomlj", "org.antlr", "org.jetbrains.annotations", "org.intellij.lang", "org.checkerframework")
             .forEach { relocate(it, "$libs.$it") }
         exclude("META-INF/maven/**", "META-INF/*.kotlin_module", "META-INF/versions/9/module-info.class")
+        // Without that class the jar has nothing for other Java versions, and Forge 1.19.4 crashes on a jar that says so.
+        addMultiReleaseAttribute.set(false)
     }
     tasks.named("assemble") { dependsOn("shadowJar") }
 }

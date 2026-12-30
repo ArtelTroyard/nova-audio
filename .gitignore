@@ -7,3 +7,4 @@ run/
 .vscode/
 *.DS_Store
 hs_err_*.log
+boot-*.log
