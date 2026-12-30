@@ -13,6 +13,11 @@
 [Nova Display](https://github.com/ArtelTroyard/nova-display). It will let you place speakers around
 your build and link them to a display, so the sound comes from where you put it.
 
+<div align="center">
+  <img src="docs/images/nova-audio-village.jpg" width="900" alt="Render of a Minecraft village watching an outdoor screen with one speaker on each side">
+  <br><em>2 points: a speaker on each side of the screen.</em>
+</div>
+
 > **Status: coming soon.** The first live tests are starting, with an early test build for Fabric on
 > Minecraft 26.3: [1.0.0-beta.1](https://github.com/ArtelTroyard/nova-audio/releases/tag/1.0.0-beta.1).
 > There is no finished version yet and no release date. The plan below may still change.
@@ -28,6 +33,23 @@ your build and link them to a display, so the sound comes from where you put it.
   the video.
 - **Room for more later.** Ideas such as sound zones, where an area has its own audio, come after the
   basics work well.
+
+### Pick a setup
+
+Start with two speakers and add more when your build has room for them.
+
+<div align="center">
+  <img src="docs/images/nova-audio-living-room.jpg" width="900" alt="Render of friends on a couch in a Minecraft living room, with speakers in front of them and behind them">
+  <br><em>5 points: front left, front right, rear left, rear right, and the display in the center. Coming in the next test build.</em>
+</div>
+
+<div align="center">
+  <img src="docs/images/nova-audio-cinema.jpg" width="900" alt="Render of a Minecraft cinema with a full audience and speakers at the front, the sides and the back">
+  <br><em>7 points: Full Surround adds two side speakers for bigger rooms. Coming soon.</em>
+</div>
+
+The renders are AI-generated illustrations that show the idea of each setup. In the game, the display itself is
+the center speaker, and the other speakers are two stacked gray concrete blocks.
 
 ## How it fits with Nova Display
 
