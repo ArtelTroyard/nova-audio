@@ -21,8 +21,10 @@ class NovaAudioFabricClient : ClientModInitializer {
         }
         //?} else
         /*SoundPointCodec.CHANNELS.values.forEach { channel ->
-            ClientPlayNetworking.registerGlobalReceiver(audioId(channel)) { _, _, buf, _ ->
-                ClientSpeakers.receive(ByteArray(buf.readableBytes()).also { buf.readBytes(it) })
+            ClientPlayNetworking.registerGlobalReceiver(audioId(channel)) { client, _, buf, _ ->
+                val data = ByteArray(buf.readableBytes()).also { buf.readBytes(it) }
+                // This runs on the network thread. On the game's own, it can't get ahead of the clear on joining.
+                client.execute { ClientSpeakers.receive(data) }
             }
         }*/
         ClientPlayConnectionEvents.JOIN.register { _, _, _ -> ClientSpeakers.clear() }

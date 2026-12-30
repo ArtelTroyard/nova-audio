@@ -1,7 +1,11 @@
 package io.github.arteltroyard.novaaudio.platform.minecraft
 
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
+//? if >=26.4 {
+import net.minecraft.commands.arguments.IntegerArgument as IntegerArgumentType
+import net.minecraft.commands.arguments.StringArgument as StringArgumentType
+//?} else
+/*import com.mojang.brigadier.arguments.IntegerArgumentType
+import com.mojang.brigadier.arguments.StringArgumentType*/
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
 import com.mojang.brigadier.context.CommandContext

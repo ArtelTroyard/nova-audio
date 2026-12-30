@@ -69,8 +69,11 @@ object ForgeNetwork : Network {
         channels[name] = NetworkRegistry.newEventChannel(audioId(name), { PROTOCOL }, accepts, accepts).also {
             it.addListener<NetworkEvent.ServerCustomPayloadEvent> { event ->
                 val payload = event.payload ?: return@addListener
-                ClientSpeakers.receive(ByteArray(payload.readableBytes()).also(payload::readBytes))
-                event.source.get().packetHandled = true
+                val data = ByteArray(payload.readableBytes()).also { payload.readBytes(it) }
+                val context = event.source.get()
+                // This runs on the network thread. On the game's own, it can't get ahead of the clear on joining.
+                context.enqueueWork { ClientSpeakers.receive(data) }
+                context.packetHandled = true
             }
         }
     }
