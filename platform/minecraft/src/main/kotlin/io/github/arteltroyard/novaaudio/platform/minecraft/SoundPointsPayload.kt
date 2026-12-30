@@ -11,8 +11,8 @@ class SoundPointsPayload(val data: ByteArray, private val format: Int) : CustomP
     override fun type(): CustomPacketPayload.Type<SoundPointsPayload> = typeOf(format)
 
     companion object {
-        val FRONT_ONLY_TYPE = CustomPacketPayload.Type<SoundPointsPayload>(audioId(Network.FRONT_ONLY_CHANNEL))
-        val TYPE = CustomPacketPayload.Type<SoundPointsPayload>(audioId(Network.CHANNEL))
+        val FRONT_ONLY_TYPE = CustomPacketPayload.Type<SoundPointsPayload>(audioId(SoundPointCodec.CHANNELS.getValue(SoundPointCodec.FRONT_ONLY)))
+        val TYPE = CustomPacketPayload.Type<SoundPointsPayload>(audioId(SoundPointCodec.CHANNELS.getValue(SoundPointCodec.CURRENT)))
 
         val FRONT_ONLY_CODEC = codec(SoundPointCodec.FRONT_ONLY)
         val CODEC = codec(SoundPointCodec.CURRENT)

@@ -1,6 +1,7 @@
 package io.github.arteltroyard.novaaudio.platform.fabric.client
 
 import io.github.arteltroyard.novaaudio.core.ClientSpeakers
+import io.github.arteltroyard.novaaudio.core.SoundPointCodec
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
@@ -19,7 +20,7 @@ class NovaAudioFabricClient : ClientModInitializer {
             ClientPlayNetworking.registerGlobalReceiver(type) { payload, _ -> ClientSpeakers.receive(payload.data) }
         }
         //?} else
-        /*listOf(Network.CHANNEL, Network.FRONT_ONLY_CHANNEL).forEach { channel ->
+        /*SoundPointCodec.CHANNELS.values.forEach { channel ->
             ClientPlayNetworking.registerGlobalReceiver(audioId(channel)) { _, _, buf, _ ->
                 ClientSpeakers.receive(ByteArray(buf.readableBytes()).also { buf.readBytes(it) })
             }

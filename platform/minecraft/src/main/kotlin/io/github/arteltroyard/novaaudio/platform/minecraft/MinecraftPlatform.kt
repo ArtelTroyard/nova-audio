@@ -47,23 +47,6 @@ interface Network {
     fun format(player: ServerPlayer): Int?
 
     fun send(player: ServerPlayer, data: ByteArray, format: Int)
-
-    companion object {
-        /** Each format has a channel of its own, so the server can see which ones a player's game reads. */
-        const val CHANNEL = "speaker_points"
-
-        /** The only one Nova Audio 1.0.0-beta.1 knows. */
-        const val FRONT_ONLY_CHANNEL = "sound_points"
-
-        fun channelOf(format: Int): String = if (format == SoundPointCodec.FRONT_ONLY) FRONT_ONLY_CHANNEL else CHANNEL
-
-        /** The newest format in reach, when [hasChannel] says which channels a player's game listens to. */
-        inline fun newestFormat(hasChannel: (String) -> Boolean): Int? = when {
-            hasChannel(CHANNEL) -> SoundPointCodec.CURRENT
-            hasChannel(FRONT_ONLY_CHANNEL) -> SoundPointCodec.FRONT_ONLY
-            else -> null
-        }
-    }
 }
 
 /** A player on this server. */

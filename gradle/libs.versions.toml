@@ -4,6 +4,8 @@ tomlj = "2.2.0"
 gson = "2.11.0"
 slf4j = "2.0.20"
 luckperms = "5.5"
+# The oldest supported Paper version
+paper = "1.20.1-R0.1-SNAPSHOT"
 
 [libraries]
 kotlinStdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -11,3 +13,5 @@ tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 slf4jApi = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 luckpermsApi = { module = "net.luckperms:api", version.ref = "luckperms" }
+paperApi = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+paperMojangApi = { module = "io.papermc.paper:paper-mojangapi", version.ref = "paper" }

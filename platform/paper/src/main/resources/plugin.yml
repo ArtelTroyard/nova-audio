@@ -1,0 +1,32 @@
+name: NovaAudio
+version: '${version}'
+main: io.github.arteltroyard.novaaudio.platform.paper.NovaAudioPlugin
+api-version: '1.20'
+description: 'Speakers for Nova Display: place them in the world and link them to a display.'
+website: 'https://github.com/ArtelTroyard/nova-audio'
+author: ArtelTroyard
+depend: [NovaDisplay]
+softdepend: [LuckPerms]
+commands:
+  audio:
+    description: 'Places and links speakers.'
+    usage: '/audio help'
+permissions:
+  novaaudio.create:
+    description: 'Create speakers.'
+    default: true
+  novaaudio.delete:
+    description: 'Delete speakers.'
+    default: true
+  novaaudio.info:
+    description: 'See the details of a speaker.'
+    default: true
+  novaaudio.settings:
+    description: 'Change the settings of a speaker.'
+    default: true
+  novaaudio.list:
+    description: 'List every speaker on the server.'
+    default: op
+  novaaudio.reload:
+    description: 'Reload the config.'
+    default: op

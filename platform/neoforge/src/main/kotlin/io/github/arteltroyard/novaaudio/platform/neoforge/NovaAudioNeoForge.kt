@@ -1,6 +1,7 @@
 package io.github.arteltroyard.novaaudio.platform.neoforge
 
 import io.github.arteltroyard.novaaudio.core.ClientSpeakers
+import io.github.arteltroyard.novaaudio.core.SoundPointCodec
 import io.github.arteltroyard.novaaudio.platform.minecraft.AudioMod
 import io.github.arteltroyard.novaaudio.platform.minecraft.Network
 import io.github.arteltroyard.novaaudio.platform.minecraft.SoundPointsPayload
@@ -61,7 +62,7 @@ object NeoForgeNetwork : Network {
         }
     }
 
-    override fun format(player: ServerPlayer): Int? = Network.newestFormat { player.connection.hasChannel(audioId(it)) }
+    override fun format(player: ServerPlayer): Int? = SoundPointCodec.newestFormat { player.connection.hasChannel(audioId(it)) }
 
     override fun send(player: ServerPlayer, data: ByteArray, format: Int) =
         PacketDistributor.sendToPlayer(player, SoundPointsPayload(data, format))

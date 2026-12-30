@@ -1,6 +1,7 @@
 package io.github.arteltroyard.novaaudio.platform.forge
 
 import io.github.arteltroyard.novaaudio.core.ClientSpeakers
+import io.github.arteltroyard.novaaudio.core.SoundPointCodec
 import io.github.arteltroyard.novaaudio.platform.minecraft.AudioMod
 import io.github.arteltroyard.novaaudio.platform.minecraft.Network
 import io.github.arteltroyard.novaaudio.platform.minecraft.audioId
@@ -63,7 +64,7 @@ object ForgeNetwork : Network {
     private val channels = HashMap<String, EventNetworkChannel>()
 
     /** Optional, so players and servers without Nova Audio can still connect. */
-    fun registerChannels() = listOf(Network.CHANNEL, Network.FRONT_ONLY_CHANNEL).forEach { name ->
+    fun registerChannels() = SoundPointCodec.CHANNELS.values.forEach { name ->
         val accepts = NetworkRegistry.acceptMissingOr(PROTOCOL)
         channels[name] = NetworkRegistry.newEventChannel(audioId(name), { PROTOCOL }, accepts, accepts).also {
             it.addListener<NetworkEvent.ServerCustomPayloadEvent> { event ->
@@ -75,9 +76,9 @@ object ForgeNetwork : Network {
     }
 
     override fun format(player: ServerPlayer): Int? =
-        Network.newestFormat { channels.getValue(it).isRemotePresent(player.connection.connection) }
+        SoundPointCodec.newestFormat { channels.getValue(it).isRemotePresent(player.connection.connection) }
 
     override fun send(player: ServerPlayer, data: ByteArray, format: Int) = player.connection.send(
-        ClientboundCustomPayloadPacket(audioId(Network.channelOf(format)), FriendlyByteBuf(Unpooled.wrappedBuffer(data))),
+        ClientboundCustomPayloadPacket(audioId(SoundPointCodec.CHANNELS.getValue(format)), FriendlyByteBuf(Unpooled.wrappedBuffer(data))),
     )
 }

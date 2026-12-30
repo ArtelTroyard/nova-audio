@@ -22,6 +22,16 @@ object SoundPointCodec {
     /** Has every speaker and its side. A reader skips speakers it doesn't know, so later versions can add more. */
     const val CURRENT = 2
 
+    /**
+     * The network channel of each format, newest first, in the namespace `novaaudio`. Each format has its own,
+     * so the server can see which ones a player's game reads.
+     */
+    val CHANNELS: Map<Int, String> = linkedMapOf(CURRENT to "speaker_points", FRONT_ONLY to "sound_points")
+
+    /** The newest format in reach, when [hasChannel] says which channels a player's game listens to. */
+    inline fun newestFormat(hasChannel: (String) -> Boolean): Int? =
+        CHANNELS.entries.firstOrNull { hasChannel(it.value) }?.key
+
     fun encode(displays: Map<UUID, List<SoundPoint>>, format: Int = CURRENT): ByteArray {
         val bytes = ByteArrayOutputStream()
         val out = DataOutputStream(bytes)

@@ -1,5 +1,6 @@
 package io.github.arteltroyard.novaaudio.platform.fabric
 
+import io.github.arteltroyard.novaaudio.core.SoundPointCodec
 import io.github.arteltroyard.novaaudio.platform.minecraft.Network
 //? if >=1.20.5 {
 import io.github.arteltroyard.novaaudio.platform.minecraft.SoundPointsPayload
@@ -23,12 +24,12 @@ object FabricNetwork : Network {
     }
 
     override fun format(player: ServerPlayer): Int? =
-        Network.newestFormat { ServerPlayNetworking.canSend(player, audioId(it)) }
+        SoundPointCodec.newestFormat { ServerPlayNetworking.canSend(player, audioId(it)) }
 
     override fun send(player: ServerPlayer, data: ByteArray, format: Int) {
         //? if >=1.20.5 {
         ServerPlayNetworking.send(player, SoundPointsPayload(data, format))
         //?} else
-        /*ServerPlayNetworking.send(player, audioId(Network.channelOf(format)), PacketByteBufs.create().also { it.writeBytes(data) })*/
+        /*ServerPlayNetworking.send(player, audioId(SoundPointCodec.CHANNELS.getValue(format)), PacketByteBufs.create().also { it.writeBytes(data) })*/
     }
 }
