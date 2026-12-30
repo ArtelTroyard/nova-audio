@@ -76,6 +76,34 @@ class AudioCommands(
         return actor.ok(Message.DELETED)
     }
 
+    /**
+     * Deletes every speaker of one display. `this` is the display the player looks at, or the display of the
+     * speaker they look at. Players may name a display they can change by its id, which is what the button in
+     * Nova Display's chat message does.
+     */
+    fun unlink(actor: Actor, displayToken: String): Boolean {
+        if (!access.mayDelete(actor)) return actor.fail(Message.NO_PERMISSION)
+        val provider = AudioHolder.displays ?: return actor.fail(Message.DISPLAY_NOT_CONNECTED)
+        val looking = displayToken.equals(THIS, ignoreCase = true)
+        val display = if (looking) {
+            actor.target?.let { at ->
+                provider.atBlock(at.world, at.x, at.y, at.z) ?: registry.at(at)?.displayId?.let(provider::byId)
+            }
+        } else {
+            provider.byToken(displayToken)
+        } ?: return actor.fail(Message.NO_DISPLAY)
+
+        val playerId = actor.playerId
+        if (playerId != null && !provider.mayEditAudio(playerId, display.id)) {
+            // Don't tell a player whether an id they can't use exists.
+            return actor.fail(if (looking || provider.mayUseRemote(playerId)) Message.DISPLAY_NOT_ALLOWED else Message.NO_DISPLAY)
+        }
+        val speakers = registry.ofDisplay(display.id)
+        if (speakers.isEmpty()) return actor.fail(Message.NO_SPEAKERS)
+        speakers.forEach { registry.remove(it.id) }
+        return actor.ok(Message.UNLINKED)
+    }
+
     fun info(actor: Actor, token: String): Boolean {
         if (!access.maySeeInfo(actor)) return actor.fail(Message.NO_PERMISSION)
         val speaker = findSpeaker(actor, token) ?: return actor.fail(Message.NO_SPEAKER)

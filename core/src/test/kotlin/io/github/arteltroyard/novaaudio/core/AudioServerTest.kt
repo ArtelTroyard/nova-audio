@@ -241,6 +241,37 @@ class AudioServerTest {
     }
 
     @Test
+    fun `unlink removes both speakers of a display`() {
+        connect()
+        val display = displays.add(owner.playerId, "cinema")
+        displays.add(owner.playerId, "lobby", x = 50)
+        displays.remote += owner.playerId
+        select(owner, 5); assertTrue(server.commands.create(owner, "cinema", LEFT))
+        select(owner, 7); assertTrue(server.commands.create(owner, "cinema", RIGHT))
+        select(owner, 55); assertTrue(server.commands.create(owner, "lobby", LEFT))
+        displays.remote -= owner.playerId
+
+        stranger.target = BlockPoint(WORLD, 1, 65, 0)
+        fails(stranger, Message.DISPLAY_NOT_ALLOWED) { server.commands.unlink(stranger, "this") }
+        fails(stranger, Message.NO_DISPLAY) { server.commands.unlink(stranger, display.id.toString()) }
+        owner.decided["novaaudio.delete"] = false
+        fails(owner, Message.NO_PERMISSION) { server.commands.unlink(owner, "cinema") }
+        owner.decided["novaaudio.delete"] = true
+
+        // By id without the remote permission, also while the display is linked: that's what the chat button does.
+        displays.displays[display.id] = display.copy(linked = true)
+        assertTrue(server.commands.unlink(owner, display.id.toString()))
+        assertEquals(text.format(Message.UNLINKED), owner.received.last())
+        assertEquals(1, server.speakers.all().size)
+        fails(owner, Message.NO_SPEAKERS) { server.commands.unlink(owner, "cinema") }
+
+        // Looking at a speaker works too.
+        owner.target = BlockPoint(WORLD, 55, 64, 5)
+        assertTrue(server.commands.unlink(owner, "this"))
+        assertEquals(emptyList(), server.speakers.all())
+    }
+
+    @Test
     fun `the menu can change the channel for a player who may`() {
         connect()
         val display = displays.add(owner.playerId, "cinema")

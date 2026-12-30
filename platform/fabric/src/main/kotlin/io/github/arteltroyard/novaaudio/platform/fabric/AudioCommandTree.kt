@@ -46,6 +46,13 @@ object AudioCommandTree {
                 ),
             )
             .then(
+                literal("unlink").requires { access.mayDelete(it.actor()) }.then(
+                    argument("display").suggests { _, builder ->
+                        SharedSuggestionProvider.suggest(listOf(AudioCommands.THIS), builder)
+                    }.executes(run { unlink(it.source.actor(), StringArgumentType.getString(it, "display")) }),
+                ),
+            )
+            .then(
                 literal("info").requires { access.maySeeInfo(it.actor()) }.then(
                     speaker(commands).executes(run { info(it.source.actor(), StringArgumentType.getString(it, "speaker")) }),
                 ),

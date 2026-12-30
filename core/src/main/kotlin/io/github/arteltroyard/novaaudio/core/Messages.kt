@@ -29,6 +29,8 @@ enum class Message(val key: String) {
     NO_SPEAKER("noSpeaker"),
     SPEAKER_NOT_ALLOWED("speakerNotAllowed"),
     DELETED("deleted"),
+    NO_SPEAKERS("noSpeakers"),
+    UNLINKED("unlinked"),
     PROTECTED("speakerProtected"),
     INFO("info"),
     INFO_NO_DISPLAY("infoNoDisplay"),

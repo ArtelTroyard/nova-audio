@@ -1,3 +1,18 @@
+# Nova Audio 1.0.0-beta.2
+
+Not released yet. Update the server and every client, then restart the server. No config or saved data changes.
+
+## Added
+
+- `/audio unlink <display>` removes all speakers of a display at once. Use `this` for the display or speaker you
+  are looking at. It needs `novaaudio.delete` and the right to change that display. The blocks stay
+
+## Good to know
+
+- With Nova Display 1.0.2-beta.3, 3D audio starts on Standard, so players choose Enhanced to hear speakers.
+  The message after `/audio create` says so too
+- Nova Display 1.0.2-beta.3 no longer links displays that have speakers
+
 # Nova Audio 1.0.0-beta.1 (test build)
 
 The first code for Nova Audio: speakers that play a display's sound from where you place them. For Fabric on
