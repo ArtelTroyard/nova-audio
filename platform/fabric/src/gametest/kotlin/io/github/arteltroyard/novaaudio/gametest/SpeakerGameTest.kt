@@ -6,7 +6,7 @@ import io.github.arteltroyard.novaaudio.api.NovaAudio
 import io.github.arteltroyard.novaaudio.api.SpeakerSide
 import io.github.arteltroyard.novaaudio.core.AudioSettings
 import io.github.arteltroyard.novaaudio.core.Message
-import io.github.arteltroyard.novaaudio.platform.fabric.AudioCommandTree
+import io.github.arteltroyard.novaaudio.platform.minecraft.AudioCommandTree
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback
 import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.fabricmc.fabric.api.gametest.v1.GameTest

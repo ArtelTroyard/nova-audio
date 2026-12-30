@@ -1,10 +1,12 @@
-package io.github.arteltroyard.novaaudio.platform.fabric
+package io.github.arteltroyard.novaaudio.platform.minecraft
 
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
+import com.mojang.brigadier.suggestion.Suggestions
+import com.mojang.brigadier.suggestion.SuggestionsBuilder
 import io.github.arteltroyard.novaaudio.api.SpeakerSide
 import io.github.arteltroyard.novaaudio.core.Actor
 import io.github.arteltroyard.novaaudio.core.AudioCommands
@@ -12,9 +14,12 @@ import io.github.arteltroyard.novaaudio.core.AudioSettings
 import io.github.arteltroyard.novaaudio.core.Message
 import io.github.arteltroyard.novaaudio.core.word
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.commands.SharedSuggestionProvider
-import net.minecraft.network.chat.Component
+//? if >=26.4 {
+import com.mojang.brigadier.suggestion.SuggestionProvider
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion
+//?}
 import net.minecraft.server.level.ServerPlayer
+import java.util.concurrent.CompletableFuture
 
 private typealias Source = CommandSourceStack
 
@@ -26,9 +31,7 @@ object AudioCommandTree {
         val run = Runner(settings, commands)
 
         val create = literal("create").requires { access.mayCreate(it.actor()) }
-        val display = argument("display").suggests { _, builder ->
-            SharedSuggestionProvider.suggest(listOf(AudioCommands.THIS), builder)
-        }
+        val display = argument("display").suggesting { listOf(AudioCommands.THIS) }
         SpeakerSide.entries.forEach { side ->
             create.then(literal(side.word).executes(run { create(it.source.actor(), null, side) }))
             display.then(
@@ -47,9 +50,8 @@ object AudioCommandTree {
             )
             .then(
                 literal("unlink").requires { access.mayDelete(it.actor()) }.then(
-                    argument("display").suggests { _, builder ->
-                        SharedSuggestionProvider.suggest(listOf(AudioCommands.THIS), builder)
-                    }.executes(run { unlink(it.source.actor(), StringArgumentType.getString(it, "display")) }),
+                    argument("display").suggesting { listOf(AudioCommands.THIS) }
+                        .executes(run { unlink(it.source.actor(), StringArgumentType.getString(it, "display")) }),
                 ),
             )
             .then(
@@ -72,7 +74,7 @@ object AudioCommandTree {
         operator fun invoke(action: AudioCommands.(CommandContext<Source>) -> Boolean): (CommandContext<Source>) -> Int = { ctx ->
             val current = commands()
             if (current == null) {
-                ctx.source.sendFailure(Component.literal(settings.messages.format(Message.NOT_RUNNING)))
+                ctx.source.sendFailure(text(settings.messages.format(Message.NOT_RUNNING)))
                 0
             } else if (current.action(ctx)) 1 else 0
         }
@@ -84,10 +86,26 @@ object AudioCommandTree {
         RequiredArgumentBuilder.argument(name, StringArgumentType.word())
 
     private fun speaker(commands: () -> AudioCommands?): RequiredArgumentBuilder<Source, String> =
-        argument("speaker").suggests { ctx, builder ->
-            val ids = commands()?.suggestSpeakers(ctx.source.actor()).orEmpty()
-            SharedSuggestionProvider.suggest(listOf(AudioCommands.THIS) + ids, builder)
-        }
+        argument("speaker").suggesting { actor -> listOf(AudioCommands.THIS) + commands()?.suggestSpeakers(actor).orEmpty() }
+
+    /** Offers [words] that start with what the player typed so far. */
+    @Suppress("UNCHECKED_CAST")
+    private fun RequiredArgumentBuilder<Source, String>.suggesting(
+        words: (Actor) -> List<String>,
+    ): RequiredArgumentBuilder<Source, String> = suggests(
+        //? if >=26.4 {
+        ServerOnlyCustomSuggestion { server, ctx, builder ->
+            val player = ctx.source.entity() as? ServerPlayer
+            offer(words(player?.let(::PlayerActor) ?: ConsoleActor(server.createCommandSourceStack(server.overworld()))), builder)
+        }.toBrigadier<Any>() as SuggestionProvider<Source>,
+        //?} else
+        /*{ ctx, builder -> offer(words(ctx.source.actor()), builder) },*/
+    )
+
+    private fun offer(words: List<String>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
+        words.filter { it.startsWith(builder.remaining, ignoreCase = true) }.forEach(builder::suggest)
+        return builder.buildFuture()
+    }
 
     private fun Source.actor(): Actor = (entity as? ServerPlayer)?.let(::PlayerActor) ?: ConsoleActor(this)
 }

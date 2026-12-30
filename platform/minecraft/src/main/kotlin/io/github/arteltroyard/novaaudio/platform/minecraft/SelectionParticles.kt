@@ -1,4 +1,4 @@
-package io.github.arteltroyard.novaaudio.platform.fabric
+package io.github.arteltroyard.novaaudio.platform.minecraft
 
 import io.github.arteltroyard.novaaudio.api.BlockBox
 import io.github.arteltroyard.novaaudio.core.SelectionManager
@@ -14,7 +14,7 @@ object SelectionParticles {
     private const val MAX_STEPS = 32
 
     fun show(server: MinecraftServer, selections: SelectionManager, color: Int) {
-        val dust = DustParticleOptions(color, SIZE)
+        val dust = dust(color, SIZE)
         selections.ready().forEach { (playerId, box) ->
             if (SpeakerRules.hasSpeakerShape(box)) outline(server, playerId, box, dust)
         }
@@ -23,9 +23,9 @@ object SelectionParticles {
 
     private fun outline(server: MinecraftServer, playerId: UUID, box: BlockBox, dust: DustParticleOptions) {
         val player = server.playerList.getPlayer(playerId) ?: return
-        val level = player.level()
+        val level = player.world()
         if (level.id() != box.world) return
-        outline(box) { x, y, z -> level.sendParticles(player, dust, false, false, x, y, z, 1, 0.0, 0.0, 0.0, 0.0) }
+        outline(box) { x, y, z -> level.showParticle(player, dust, x, y, z) }
     }
 
     private fun outline(box: BlockBox, point: (Double, Double, Double) -> Unit) {

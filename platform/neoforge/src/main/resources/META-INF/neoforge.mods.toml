@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0"
+issueTrackerURL = "https://github.com/ArtelTroyard/nova-audio/issues"
+
+[[mods]]
+modId = "novaaudio"
+version = "${version}"
+displayName = "Nova Audio"
+displayURL = "https://github.com/ArtelTroyard/nova-audio"
+logoFile = "assets/novaaudio/icon.png"
+authors = "ArtelTroyard"
+description = "Speakers for Nova Display: place them in the world and link them to a display."
+
+[[dependencies.novaaudio]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforgeRange}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.novaaudio]]
+modId = "minecraft"
+type = "required"
+versionRange = "${neoforgeMinecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.novaaudio]]
+modId = "novadisplay"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.novaaudio]]
+modId = "luckperms"
+type = "optional"
+versionRange = "[5,)"
+ordering = "AFTER"
+side = "BOTH"
