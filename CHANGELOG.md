@@ -5,6 +5,11 @@ working, and the config doesn't change.
 
 ## Added
 
+- **Every version and loader of Nova Display.** beta.1 was only for Fabric 26.3. Now there are jars for:
+  - Fabric 1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+  - NeoForge 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+  - Forge 1.18.2, 1.19.4 and 1.20.1
+  - Paper, one plugin for 1.20.1 and newer. Folia isn't supported yet
 - **Rear speakers.** A display can have four speakers now: front left, front right, rear left and rear right. With
   the display in the middle that makes 5 points. Rear speakers play the room sound of a video, and only with 3D
   audio on Advanced, which needs Nova Display 1.0.2-beta.3
@@ -17,6 +22,10 @@ working, and the config doesn't change.
 
 ## Good to know
 
+- On NeoForge, Forge, Paper and Minecraft 26.4, speakers need a Nova Display with support for them there. Older
+  ones, 1.0.2-beta.2 included, start fine but speakers can't be linked and stay silent
+- On Paper, players need Nova Audio for Fabric, NeoForge or Forge in their own game to hear speakers. Install both
+  plugins on the server and restart it
 - With Nova Display 1.0.2-beta.3, 3D audio starts on Standard, so players choose Enhanced to hear speakers.
   The message after making a speaker says so too
 - Nova Display 1.0.2-beta.3 no longer links displays that have speakers

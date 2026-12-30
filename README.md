@@ -37,6 +37,8 @@ option. Nova Audio is for people who want to build with sound.
 
 The goal is to support the same platforms as Nova Display: Fabric, NeoForge, Forge, Paper and Folia.
 The first test build is for Fabric on Minecraft 26.3 only, and needs Nova Display 1.0.2-beta.2 or newer.
+The next one is planned for the same Minecraft versions as Nova Display on Fabric, NeoForge, Forge and Paper.
+Folia comes later.
 
 ## Follow along
 
@@ -53,9 +55,18 @@ commands, the `novaaudio.*` permissions, and an API that Nova Display connects t
 
 - `api`: what other mods can use, starting with `NovaAudio` on the server and `NovaAudioClient` in the game
 - `core`: rules, commands, config and saving, without any loader or Minecraft code
-- `platform/fabric`: the Fabric side, for Minecraft 26.3
+- `platform/minecraft`: Minecraft code that Fabric, NeoForge and Forge share, such as the commands
+- `platform/fabric`, `platform/neoforge`, `platform/forge`: what differs for each loader
+- `platform/paper`: the server plugin
 
-Building needs Java 25 and a Nova Display jar for the in-world tests:
+Building needs Java 25. `versions.json` lists the Minecraft versions, and one build covers every loader of one
+version. Add `-Pminecraft=<version>` for another than the active one:
+
+```
+./gradlew assemble -Pminecraft=1.21.1
+```
+
+The in-world tests run on the active version and need a Nova Display jar:
 
 ```
 ./gradlew build -PnovaDisplayJar=/path/to/novadisplay-fabric-26.3-<version>.jar
