@@ -34,6 +34,21 @@ working, and the config doesn't change.
   and keeps the file under another name. Delete the rear speakers first to avoid that
 - Players with 1.0.0-beta.1 in their game still hear the front speakers on a newer server
 
+## Tested versions
+
+**Supported** means an automated test joined a server with the real game at least twice, used the `/audio` commands and
+measured the front speakers in each ear. **Unstable** means it should work, but we couldn't prove it yet.
+
+- **Fabric:** supported on 1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+- **NeoForge:** supported on 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+- **Forge:** supported on 1.18.2, 1.19.4 and 1.20.1
+- **Paper:** supported on 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4. **Unstable on 1.20.1**: the server starts with
+  the plugin, but we couldn't test the speakers in the game there
+- **Folia:** not supported yet, and the plugin doesn't load there
+
+These tests ran in a clean setup with a development version of Nova Display 1.0.2-beta.3. Nobody has listened to it
+by ear yet.
+
 # Nova Audio 1.0.0-beta.1 (test build)
 
 The first code for Nova Audio: speakers that play a display's sound from where you place them. For Fabric on
