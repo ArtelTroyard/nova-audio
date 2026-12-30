@@ -24,6 +24,7 @@ working, and the config doesn't change.
 
 - On NeoForge, Forge, Paper and Minecraft 26.4, speakers need a Nova Display with support for them there. Older
   ones, 1.0.2-beta.2 included, start fine but speakers can't be linked and stay silent
+- On Minecraft 26.4, chat suggests every `/audio` command to every player. Permissions still decide who can use them
 - On Paper, players need Nova Audio for Fabric, NeoForge or Forge in their own game to hear speakers. Install both
   plugins on the server and restart it
 - With Nova Display 1.0.2-beta.3, 3D audio starts on Standard, so players choose Enhanced to hear speakers.

@@ -34,7 +34,7 @@ object AudioCommandTree {
         val access = settings.access
         val run = Runner(settings, commands)
 
-        val create = literal("create").requires { access.mayCreate(it.actor()) }
+        val create = literal("create").shownTo { access.mayCreate(it) }
         val display = argument("display").suggesting { listOf(AudioCommands.THIS) }
         SpeakerSide.entries.forEach { side ->
             create.then(literal(side.word).executes(run { create(it.source.actor(), null, side) }))
@@ -48,30 +48,30 @@ object AudioCommandTree {
             .then(literal("help").executes(run { help(it.source.actor()) }))
             .then(create.then(display))
             .then(
-                literal("delete").requires { access.mayDelete(it.actor()) }.then(
+                literal("delete").shownTo { access.mayDelete(it) }.then(
                     speaker(commands).executes(run { delete(it.source.actor(), StringArgumentType.getString(it, "speaker")) }),
                 ),
             )
             .then(
-                literal("unlink").requires { access.mayDelete(it.actor()) }.then(
+                literal("unlink").shownTo { access.mayDelete(it) }.then(
                     argument("display").suggesting { listOf(AudioCommands.THIS) }
                         .executes(run { unlink(it.source.actor(), StringArgumentType.getString(it, "display")) }),
                 ),
             )
             .then(
-                literal("info").requires { access.maySeeInfo(it.actor()) }.then(
+                literal("info").shownTo { access.maySeeInfo(it) }.then(
                     speaker(commands).executes(run { info(it.source.actor(), StringArgumentType.getString(it, "speaker")) }),
                 ),
             )
             .then(
-                literal("list").requires { access.mayList(it.actor()) }
+                literal("list").shownTo { access.mayList(it) }
                     .executes(run { list(it.source.actor(), 1) })
                     .then(
                         RequiredArgumentBuilder.argument<Source, Int>("page", IntegerArgumentType.integer(1))
                             .executes(run { list(it.source.actor(), IntegerArgumentType.getInteger(it, "page")) }),
                     ),
             )
-            .then(literal("reload").requires { access.mayReload(it.actor()) }.executes(run { reload(it.source.actor()) }))
+            .then(literal("reload").shownTo { access.mayReload(it) }.executes(run { reload(it.source.actor()) }))
     }
 
     private class Runner(private val settings: AudioSettings, private val commands: () -> AudioCommands?) {
@@ -85,6 +85,16 @@ object AudioCommandTree {
     }
 
     private fun literal(name: String): LiteralArgumentBuilder<Source> = LiteralArgumentBuilder.literal(name)
+
+    /**
+     * Hides a subcommand from players who may not use it. Minecraft 26.4 only takes its own permission checks here,
+     * so there everyone sees it, and [AudioCommands] still refuses it.
+     */
+    private fun LiteralArgumentBuilder<Source>.shownTo(may: (Actor) -> Boolean): LiteralArgumentBuilder<Source> =
+        //? if >=26.4 {
+        this
+        //?} else
+        /*requires { may(it.actor()) }*/
 
     private fun argument(name: String): RequiredArgumentBuilder<Source, String> =
         RequiredArgumentBuilder.argument(name, StringArgumentType.word())
