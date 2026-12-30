@@ -6,6 +6,8 @@ plugins {
 
 repositories {
     mavenCentral()
+    // Libraries of Forge 1.18.2 and 1.19.4 that only its own Maven has.
+    maven("https://maven.minecraftforge.net/")
 }
 
 legacyForge {
