@@ -1,9 +1,11 @@
 name: CI
 
-# Builds the jar, runs every test, and boots the jar on a real server and in a real game next to Nova
-# Display. Publishes nothing.
+# Builds every jar and boots each one on a real server next to Nova Display. The newest main version also gets
+# the unit tests, the in-world tests and a real game. Publishes nothing.
 on:
+  # Work branches are checked through their pull request, so nothing runs twice.
   push:
+    branches: [ main ]
     paths-ignore: [ '**.md', 'docs/**' ]
   pull_request:
     branches: [ main ]
@@ -16,8 +18,70 @@ permissions:
 env:
   # Only used to have a Nova Display in the test server. It isn't the version Nova Audio will need.
   NOVA_DISPLAY_TEST_VERSION: 1.0.1
+  # The same for the server boots, which need every loader.
+  NOVA_DISPLAY_BOOT_VERSION: 1.0.2-beta.2
 
 jobs:
+  plan:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v6.0.3
+      - id: versions
+        run: python3 -c "import json;print('versions=' + json.dumps(list(json.load(open('versions.json'))['versions'])))" >> "$GITHUB_OUTPUT"
+
+  # One job for each Minecraft version, with every loader it has.
+  jars:
+    needs: plan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ${{ fromJSON(needs.plan.outputs.versions) }}
+    env:
+      MC: ${{ matrix.mc }}
+    steps:
+      - uses: actions/checkout@v6.0.3
+
+      # Gradle runs on the last one. The others are for older Minecraft versions and their servers.
+      - uses: actions/setup-java@v5.2.0
+        with:
+          java-version: |
+            17
+            21
+            25
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6.1.0
+
+      - name: Build the jars
+        run: ./gradlew assemble -Pminecraft="$MC" --console=plain
+
+      - name: Boot a server for every loader
+        run: |
+          failed=0
+          for jar in build/libs/novaaudio-*.jar; do
+            loader=$(basename "$jar" | cut -d- -f2)
+            # The oldest Paper that Nova Display supports is 1.20.1.
+            case "$loader-$MC" in paper-1.18.2|paper-1.19.4) continue ;; esac
+            echo "::group::$loader $MC"
+            .github/boot-test/server.sh "$loader" "$MC" "$jar" || failed=1
+            echo "::endgroup::"
+          done
+          exit $failed
+
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: jars-${{ matrix.mc }}
+          path: |
+            build/libs/*.jar
+            boot-*.log
+          if-no-files-found: ignore
+
   build:
     runs-on: ubuntu-26.04
     timeout-minutes: 25
@@ -40,17 +104,12 @@ jobs:
       - name: Build, run the unit tests and play the in-world tests
         run: ./gradlew build -PnovaDisplayJar="$RUNNER_TEMP/novadisplay.jar" --console=plain
 
-      - name: Boot a server
-        run: .github/boot-test/server.sh "$RUNNER_TEMP/novadisplay.jar" build/libs/novaaudio-fabric-*.jar
-
       - uses: actions/upload-artifact@v7.0.1
         if: always()
         with:
-          name: nova-audio
+          name: tests
           path: |
-            build/libs/*.jar
             api/build/libs/*.jar
-            boot.log
             **/build/test-results/**/*.xml
           if-no-files-found: ignore
 

@@ -16,23 +16,50 @@ def stop(message):
 if not re.fullmatch(r"\d+\.\d+\.\d+(-(beta|pre)\.\d+)?", tag):
     stop(f"'{tag}' isn't a version like 1.0.0, 1.0.0-beta.1 or 1.0.0-pre.1 (no leading v)")
 
-jars = sorted(glob.glob(f"{artifact}/build/libs/*.jar"))
-expected = {f"{MOD_ID}-fabric-{mc}-{tag}.jar" for mc in json.load(open("versions.json"))["versions"]}
-found = {os.path.basename(jar) for jar in jars}
-if found != expected:
-    stop(f"The CI run has {sorted(found)}, but {MOD_NAME} {tag} needs exactly {sorted(expected)}")
+versions = json.load(open("versions.json"))["versions"]
+expected = {f"{MOD_ID}-paper-{tag}.jar"}
+for mc, pins in versions.items():
+    for loader, pin in (("fabric", "fabric.api.version"), ("neoforge", "neoforge.version"), ("forge", "forge.version")):
+        if pin in pins:
+            expected.add(f"{MOD_ID}-{loader}-{mc}-{tag}.jar")
+
+# Every version's job builds the same Paper jar, so one copy of each name is enough.
+by_name = {}
+for jar in sorted(glob.glob(f"{artifact}/jars-*/build/libs/*.jar")):
+    same = by_name.setdefault(os.path.basename(jar), jar)
+    if open(same, "rb").read() != open(jar, "rb").read():
+        stop(f"The CI run has two different files named {os.path.basename(jar)}")
+jars = [by_name[name] for name in sorted(by_name)]
+if set(by_name) != expected:
+    stop(f"{MOD_NAME} {tag} misses {sorted(expected - set(by_name))} and has {sorted(set(by_name) - expected)} too many")
+
+
+def identity(z, loader):
+    """The mod id and version that a jar gives its loader."""
+    if loader == "fabric":
+        mod = json.loads(z.read("fabric.mod.json"))
+        return mod.get("id"), mod.get("version")
+    if loader == "paper":
+        text = z.read("plugin.yml").decode()
+        name, version = (re.search(rf"^{key}: *'?([^'\n]+)'?$", text, re.M) for key in ("name", "version"))
+        return name and name[1].lower(), version and version[1]
+    text = z.read("META-INF/neoforge.mods.toml" if loader == "neoforge" else "META-INF/mods.toml").decode()
+    name, version = (re.search(rf'^{key} *= *"([^"]+)"$', text, re.M) for key in ("modId", "version"))
+    return name and name[1], version and version[1]
+
 
 for jar in jars:
     name = os.path.basename(jar)
     with zipfile.ZipFile(jar) as z:
-        if "fabric.mod.json" not in z.namelist():
-            stop(f"{name} has no fabric.mod.json")
-        mod = json.loads(z.read("fabric.mod.json"))
+        try:
+            mod_id, version = identity(z, name.split("-")[1])
+        except KeyError as missing:
+            stop(f"{name} doesn't say which mod it is: {missing}")
         foreign = [n for n in z.namelist() if n.startswith("com/dreamdisplays/")]
-    if mod.get("id") != MOD_ID:
-        stop(f"{name} is the mod '{mod.get('id')}', not {MOD_NAME}. Nothing is packaged")
-    if mod.get("version") != tag:
-        stop(f"{name} is version {mod.get('version')} inside, not {tag}")
+    if mod_id != MOD_ID:
+        stop(f"{name} is the mod '{mod_id}', not {MOD_NAME}. Nothing is packaged")
+    if version != tag:
+        stop(f"{name} is version {version} inside, not {tag}")
     if foreign:
         stop(f"{name} contains Nova Display's code ({foreign[0]})")
 
@@ -69,4 +96,4 @@ with open(f"{out}/files/SHA256SUMS.txt", "w") as sums:
         sums.write(f"{hashlib.sha256(open(jar, 'rb').read()).hexdigest()}  {os.path.basename(jar)}\n")
 with open(f"{out}/notes.md", "w", encoding="utf-8") as f:
     f.write(notes)
-print(f"{MOD_NAME} {tag}: {', '.join(sorted(found))}")
+print(f"{MOD_NAME} {tag}: {', '.join(sorted(by_name))}")

@@ -1,3 +1,54 @@
+# Nova Audio 1.0.0-beta.2
+
+Not released yet. Update the server and every client, then restart the server. Speakers you already have keep
+working, and the config doesn't change.
+
+## Added
+
+- **Every version and loader of Nova Display.** beta.1 was only for Fabric 26.3. Now there are jars for:
+  - Fabric 1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+  - NeoForge 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+  - Forge 1.18.2, 1.19.4 and 1.20.1
+  - Paper, one plugin for 1.20.1 and newer. Folia isn't supported yet
+- **Rear speakers.** A display can have four speakers now: front left, front right, rear left and rear right. With
+  the display in the middle that makes 5 points. Rear speakers play the room sound of a video, and only with 3D
+  audio on Advanced, which needs Nova Display 1.0.2-beta.3
+- **Buttons to link a speaker.** After you select the second block, chat offers every free place around the
+  closest display you can change, and outlines that display. With two displays about equally close, you choose
+- `/audio create rear-left` and `rear-right`. `/audio create <place>` finds the closest display by itself, and
+  `/audio create this <place>` still uses the one you are looking at
+- `/audio unlink <display>` removes all speakers of a display at once. Use `this` for the display or speaker you
+  are looking at. It needs `novaaudio.delete` and the right to change that display. The blocks stay
+
+## Good to know
+
+- On NeoForge, Forge, Paper and Minecraft 26.4, speakers need a Nova Display with support for them there. Older
+  ones, 1.0.2-beta.2 included, start fine but speakers can't be linked and stay silent
+- On Minecraft 26.4, chat suggests every `/audio` command to every player. Permissions still decide who can use them
+- On Paper, players need Nova Audio for Fabric, NeoForge or Forge in their own game to hear speakers. Install both
+  plugins on the server and restart it
+- With Nova Display 1.0.2-beta.3, 3D audio starts on Standard, so players choose Enhanced to hear speakers.
+  The message after making a speaker says so too
+- Nova Display 1.0.2-beta.3 no longer links displays that have speakers
+- Going back to 1.0.0-beta.1 with rear speakers saved: beta.1 can't read them, so it starts without any speakers
+  and keeps the file under another name. Delete the rear speakers first to avoid that
+- Players with 1.0.0-beta.1 in their game still hear the front speakers on a newer server
+
+## Tested versions
+
+**Supported** means an automated test joined a server with the real game at least twice, used the `/audio` commands and
+measured the front speakers in each ear. **Unstable** means it should work, but we couldn't prove it yet.
+
+- **Fabric:** supported on 1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+- **NeoForge:** supported on 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4
+- **Forge:** supported on 1.18.2, 1.19.4 and 1.20.1
+- **Paper:** supported on 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4. **Unstable on 1.20.1**: the server starts with
+  the plugin, but we couldn't test the speakers in the game there
+- **Folia:** not supported yet, and the plugin doesn't load there
+
+These tests ran in a clean setup with a development version of Nova Display 1.0.2-beta.3. Nobody has listened to it
+by ear yet.
+
 # Nova Audio 1.0.0-beta.1 (test build)
 
 The first code for Nova Audio: speakers that play a display's sound from where you place them. For Fabric on

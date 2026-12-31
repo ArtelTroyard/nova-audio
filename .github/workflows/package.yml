@@ -1,12 +1,12 @@
 name: Package
 
-# Puts the jar of a green CI run on main into a DRAFT GitHub release of Nova Audio, with a checksum and the
+# Puts the jars of a green CI run on main into a DRAFT GitHub release of Nova Audio, with checksums and the
 # changelog entry as the notes. Nothing is published until someone opens the draft and presses "Publish release".
 #
 #   gh workflow run package.yml -f ci_run_id=<id> -f tag=1.0.0-beta.2
 #
 # This never touches Nova Display. The run's own token can only write to this repository, and the steps below
-# stop unless the repository, the CI run and the mod inside the jar are all Nova Audio's.
+# stop unless the repository, the CI run and the mod inside every jar are all Nova Audio's.
 on:
   workflow_dispatch:
     inputs:
@@ -57,12 +57,12 @@ jobs:
       - name: Download the CI run's files
         uses: actions/download-artifact@v8.0.1
         with:
-          name: nova-audio
+          pattern: jars-*
           path: artifact
           run-id: ${{ inputs.ci_run_id }}
           github-token: ${{ github.token }}
 
-      - name: Check the jar is this version of Nova Audio
+      - name: Check the jars are this version of Nova Audio
         env:
           TAG: ${{ inputs.tag }}
         run: |

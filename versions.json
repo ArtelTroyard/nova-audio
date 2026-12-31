@@ -1,13 +1,116 @@
 {
   "active": "26.3",
   "versions": {
+    "1.18.2": {
+      "minecraft.version": "1.18.2",
+      "java.version": "17",
+      "java.toolchain": "21",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.77.0+1.18.2",
+      "fabric.minecraft.dependency": "1.18.2",
+      "forge.version": "1.18.2-40.3.12",
+      "forge.loader.range": "[40,)",
+      "forge.minecraft.range": "[1.18.2]",
+      "moddev.version": "2.0.141"
+    },
+    "1.19.4": {
+      "minecraft.version": "1.19.4",
+      "java.version": "17",
+      "java.toolchain": "21",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.87.2+1.19.4",
+      "fabric.minecraft.dependency": "1.19.4",
+      "forge.version": "1.19.4-45.4.5",
+      "forge.loader.range": "[45,)",
+      "forge.minecraft.range": "[1.19.4]",
+      "moddev.version": "2.0.141"
+    },
+    "1.20.1": {
+      "minecraft.version": "1.20.1",
+      "java.version": "17",
+      "java.toolchain": "21",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.92.12+1.20.1",
+      "fabric.minecraft.dependency": "1.20.1",
+      "forge.version": "1.20.1-47.4.10",
+      "forge.loader.range": "[47,)",
+      "forge.minecraft.range": "[1.20.1]",
+      "moddev.version": "2.0.141"
+    },
+    "1.21.1": {
+      "minecraft.version": "1.21.1",
+      "java.version": "21",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.116.12+1.21.1",
+      "fabric.minecraft.dependency": "1.21.1",
+      "neoforge.version": "21.1.233",
+      "neoforge.loader.range": "[21.1,)",
+      "neoforge.minecraft.range": "[1.21.1]",
+      "moddev.version": "2.0.141"
+    },
+    "1.21.11": {
+      "minecraft.version": "1.21.11",
+      "java.version": "21",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.141.4+1.21.11",
+      "fabric.minecraft.dependency": "1.21.11",
+      "neoforge.version": "21.11.42",
+      "neoforge.loader.range": "[1,)",
+      "neoforge.minecraft.range": "[1.21.11]",
+      "moddev.version": "2.0.141"
+    },
+    "26.1.2": {
+      "minecraft.version": "26.1.2",
+      "java.version": "25",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.155.2+26.1.2",
+      "fabric.minecraft.dependency": "26.1.2",
+      "neoforge.version": "26.1.2.95",
+      "neoforge.loader.range": "[26.1.2.0,)",
+      "neoforge.minecraft.range": "[26.1.2]",
+      "moddev.version": "2.0.141"
+    },
+    "26.2": {
+      "minecraft.version": "26.2",
+      "java.version": "25",
+      "loom.version": "1.17.13",
+      "fabric.loader.version": "0.19.3",
+      "fabric.api.version": "0.157.0+26.2",
+      "fabric.minecraft.dependency": "26.2",
+      "neoforge.version": "26.2.0.59",
+      "neoforge.loader.range": "[26.2.0.0-beta,)",
+      "neoforge.minecraft.range": "[26.2]",
+      "moddev.version": "2.0.141"
+    },
     "26.3": {
       "minecraft.version": "26.3",
-      "minecraft.dependency": "~26.3-",
       "java.version": "25",
       "loom.version": "1.17.13",
       "fabric.loader.version": "0.19.5",
-      "fabric.api.version": "0.160.5+26.3"
+      "fabric.api.version": "0.160.5+26.3",
+      "fabric.minecraft.dependency": "~26.3-",
+      "neoforge.version": "26.3.0.119",
+      "neoforge.loader.range": "[26.3.0,)",
+      "neoforge.minecraft.range": "[26.3]",
+      "moddev.version": "2.0.147"
+    },
+    "26.4": {
+      "minecraft.version": "26.4",
+      "java.version": "25",
+      "loom.version": "1.19.7",
+      "fabric.loader.version": "0.20.1",
+      "fabric.api.version": "0.169.2+26.4",
+      "fabric.minecraft.dependency": "~26.4-",
+      "neoforge.version": "26.4.0.0-beta",
+      "neoforge.loader.range": "[26.4.0.0-beta,)",
+      "neoforge.minecraft.range": "[26.4,)",
+      "moddev.version": "2.0.149"
     }
   }
 }

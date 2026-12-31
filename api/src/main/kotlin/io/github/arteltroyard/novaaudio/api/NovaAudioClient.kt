@@ -25,12 +25,24 @@ object NovaAudioClient {
 
     /**
      * How loud the screen and the speakers of [displayId] are for a listener at [x], [y], [z] in the
-     * world the player is in.
+     * world the player is in. Rear speakers stay out of it.
      *
      * [rangeGain] is the display's own Audio range rule: it turns a distance in blocks into a gain from
      * 0 (out of range) to 1. It is asked for each speaker, with the distance to that speaker.
      */
     @JvmStatic
     fun mix(displayId: UUID, x: Double, y: Double, z: Double, rangeGain: DoubleUnaryOperator): SpeakerMix =
-        Mixer.mix(soundPoints(displayId), x, y, z, rangeGain)
+        mix(displayId, x, y, z, SpeakerLayout.FRONT, rangeGain)
+
+    /** The same with a choice of speakers: [layout] says whether the rear ones play too. */
+    @JvmStatic
+    fun mix(
+        displayId: UUID, x: Double, y: Double, z: Double, layout: SpeakerLayout, rangeGain: DoubleUnaryOperator,
+    ): SpeakerMix {
+        val points = soundPoints(displayId)
+        return Mixer.mix(
+            if (layout == SpeakerLayout.SURROUND) points else points.filterNot { it.side.isRear },
+            x, y, z, rangeGain,
+        )
+    }
 }

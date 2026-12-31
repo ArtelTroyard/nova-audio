@@ -1,6 +1,6 @@
 package io.github.arteltroyard.novaaudio.platform.fabric.mixins
 
-import io.github.arteltroyard.novaaudio.platform.fabric.FabricBlockEvents
+import io.github.arteltroyard.novaaudio.platform.minecraft.SpeakerBlocks
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
@@ -33,7 +33,8 @@ open class PistonProtectionMixin {
     open fun novaaudio_keepSpeakers(cir: CallbackInfoReturnable<Boolean>) {
         if (cir.returnValue != true) return
         val serverLevel = level as? ServerLevel ?: return
+        val blocks = SpeakerBlocks.current ?: return
         val moved = getToPush() + getToDestroy()
-        if (moved.any { FabricBlockEvents.isSpeakerBlock(serverLevel, it) }) cir.returnValue = false
+        if (moved.any { blocks.isSpeaker(serverLevel, it) }) cir.returnValue = false
     }
 }
