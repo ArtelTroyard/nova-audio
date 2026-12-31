@@ -8,6 +8,8 @@
 
 After adding Nova Audio to a server, restart the server.
 
+On Paper, install both plugins on the server. Players still need both mods in their own game. Folia isn't supported yet.
+
 ## Build your first speaker
 
 1. Stack two gray concrete blocks within 24 blocks of your display.

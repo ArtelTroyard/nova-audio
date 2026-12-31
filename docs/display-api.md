@@ -4,8 +4,8 @@ Nova Display makes all the sound. Nova Audio tells it where a display's speakers
 is for the player. There are two sides, and both are optional for Nova Display: without Nova Audio, or
 without speakers, a display sounds exactly as it does today.
 
-Nova Display uses this API from 1.0.2-beta.2 on, on Fabric. The API is the same on every loader and Minecraft
-version, and it can still change until the first release.
+Nova Display uses this API from 1.0.2-beta.2 on for Fabric 26.3, and from 1.0.2-beta.3 on for every other
+loader and Minecraft version. The API is the same everywhere, and it can still change until the first release.
 
 ## Setup
 
