@@ -19,7 +19,7 @@ env:
   # Only used to have a Nova Display in the test server. It isn't the version Nova Audio will need.
   NOVA_DISPLAY_TEST_VERSION: 1.0.1
   # The same for the server boots, which need every loader.
-  NOVA_DISPLAY_BOOT_VERSION: 1.0.2-beta.2
+  NOVA_DISPLAY_BOOT_VERSION: 1.0.2-beta.3
 
 jobs:
   plan:

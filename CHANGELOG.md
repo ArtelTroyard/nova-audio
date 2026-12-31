@@ -1,7 +1,20 @@
 # Nova Audio 1.0.0-beta.2
 
-Not released yet. Update the server and every client, then restart the server. Speakers you already have keep
-working, and the config doesn't change.
+The second test build: every Minecraft version and loader of Nova Display, and rear speakers.
+
+Update the server and every client, then restart the server (`/reload` isn't enough). Speakers you already have
+keep working, and the config and permissions don't change.
+
+## What you need
+
+- [Nova Display 1.0.2-beta.3](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.2-beta.3),
+  on the server and in the game of every player who should hear the speakers. Players without Nova Audio keep Nova
+  Display's normal sound
+- The Nova Audio jar for your loader and Minecraft version: `novaaudio-<loader>-<minecraft>-<version>.jar`. Paper
+  servers use the one paper jar. On Fabric you also need Fabric API
+
+[Setting up speakers](https://github.com/ArtelTroyard/nova-audio/blob/main/docs/wiki/Setting-Up-Speakers.md) shows how
+to build your first one.
 
 ## Added
 
@@ -46,8 +59,8 @@ measured the front speakers in each ear. **Unstable** means it should work, but 
   the plugin, but we couldn't test the speakers in the game there
 - **Folia:** not supported yet, and the plugin doesn't load there
 
-These tests ran in a clean setup with a development version of Nova Display 1.0.2-beta.3. Nobody has listened to it
-by ear yet.
+These tests ran in a clean setup with a development version of Nova Display 1.0.2-beta.3. The rear speakers were
+only measured, on Fabric 26.3. How they sound to real listeners hasn't been tested yet.
 
 # Nova Audio 1.0.0-beta.1 (test build)
 

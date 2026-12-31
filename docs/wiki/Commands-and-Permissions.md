@@ -26,9 +26,12 @@
 To create or delete a speaker, a player also needs the right to change that display's audio in Nova Display. Staff
 with `novadisplay.delete.others` can change every speaker, unless Nova Display itself locks the display.
 
+On Minecraft 26.4, chat suggests every `/audio` command to every player. Permissions still decide who can use them.
+
 ## Config
 
-The file is `config.toml` in the `config/novaaudio` folder on Fabric. After a change, run `/audio reload`. No restart is needed.
+The file is `config/novaaudio/config.toml` on Fabric, NeoForge and Forge, and `plugins/NovaAudio/config.toml` on Paper.
+After a change, run `/audio reload`. No restart is needed.
 
 - `selection_material`: the tool that selects a speaker. Keep it the same as in Nova Display's config
 - `base_material`: the block speakers are built from. Speakers that already exist keep working when it changes

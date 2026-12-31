@@ -18,8 +18,8 @@ your build and link them to a display, so the sound comes from where you put it.
   <br><em>2 points: a speaker on each side of the screen.</em>
 </div>
 
-> **Status: coming soon.** The first live tests are starting, with an early test build for Fabric on
-> Minecraft 26.3: [1.0.0-beta.1](https://github.com/ArtelTroyard/nova-audio/releases/tag/1.0.0-beta.1).
+> **Status: coming soon.** Live tests are running with an early test build for Fabric, NeoForge, Forge
+> and Paper: [1.0.0-beta.2](https://github.com/ArtelTroyard/nova-audio/releases/tag/1.0.0-beta.2).
 > There is no finished version yet and no release date. The plan below may still change.
 
 <div align="center">
@@ -40,7 +40,7 @@ Start with two speakers and add more when your build has room for them.
 
 <div align="center">
   <img src="docs/images/nova-audio-living-room.jpg" width="900" alt="Render of friends on a couch in a Minecraft living room, with speakers in front of them and behind them">
-  <br><em>5 points: front left, front right, rear left, rear right, and the display in the center. Coming in the next test build.</em>
+  <br><em>5 points: front left, front right, rear left, rear right, and the display in the center.</em>
 </div>
 
 <div align="center">
@@ -58,9 +58,9 @@ need Nova Audio to hear your displays: Nova Display keeps its own sound, includi
 option. Nova Audio is for people who want to build with sound.
 
 The goal is to support the same platforms as Nova Display: Fabric, NeoForge, Forge, Paper and Folia.
-The first test build is for Fabric on Minecraft 26.3 only, and needs Nova Display 1.0.2-beta.2 or newer.
-The next one is planned for the same Minecraft versions as Nova Display on Fabric, NeoForge, Forge and Paper.
-Folia comes later.
+The current test build covers the same Minecraft versions as Nova Display on Fabric, NeoForge, Forge and Paper, and
+needs [Nova Display 1.0.2-beta.3](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.2-beta.3). Paper 1.20.1
+is unstable: the server starts, but we couldn't test the speakers in the game there. Folia comes later.
 
 ## Follow along
 
