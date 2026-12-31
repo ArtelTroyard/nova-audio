@@ -67,7 +67,8 @@ is unstable: the server starts, but we couldn't test the speakers in the game th
 - **[Project board](https://github.com/users/ArtelTroyard/projects/3)**: what is planned for Nova Display and Nova Audio
 - **[Nova Display](https://github.com/ArtelTroyard/nova-display)**: the mod this add-on is made for
 - **[Nova Display on CurseForge](https://www.curseforge.com/minecraft/mc-mods/nova-display)**: downloads
-- **[Ideas and questions](https://github.com/ArtelTroyard/nova-display/discussions)**: share them in the Nova Display discussions
+- **[Wiki](https://github.com/ArtelTroyard/nova-audio/wiki)**: setting up speakers, commands and permissions
+- **[Ideas and questions](https://github.com/ArtelTroyard/nova-audio/discussions)**: share them in the Nova Audio discussions
 
 ## For developers
 
