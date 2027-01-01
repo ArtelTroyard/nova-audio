@@ -89,7 +89,7 @@ jobs:
             echo "Replacing draft release $id"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done
-          # Test builds (1.0.0-beta.2, 1.0.0-pre.1) are pre-releases, so GitHub never calls them "latest".
+          # Test builds (1.0.0-beta.2) are pre-releases, so GitHub never calls them "latest".
           prerelease=false
           case "$TAG" in *-*) prerelease=true ;; esac
           gh release create "$TAG" release/files/* --repo "$GITHUB_REPOSITORY" \

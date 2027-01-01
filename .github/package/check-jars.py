@@ -13,8 +13,10 @@ def stop(message):
     raise SystemExit(f"::error::{message}")
 
 
-if not re.fullmatch(r"\d+\.\d+\.\d+(-(beta|pre)\.\d+)?", tag):
-    stop(f"'{tag}' isn't a version like 1.0.0, 1.0.0-beta.1 or 1.0.0-pre.1 (no leading v)")
+# Every loader sorts these three forms the same way. Forge and NeoForge put other endings, such as -pre.1 or
+# -hotfix.1, after the release itself.
+if not re.fullmatch(r"\d+\.\d+\.\d+(\.[1-9]\d*|-beta\.[1-9]\d*)?", tag):
+    stop(f"'{tag}' isn't a release (1.0.0), a beta (1.0.0-beta.1) or a hotfix (1.0.0.1), without a leading v")
 
 versions = json.load(open("versions.json"))["versions"]
 expected = {f"{MOD_ID}-paper-{tag}.jar"}
