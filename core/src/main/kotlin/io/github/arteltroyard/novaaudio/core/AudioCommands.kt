@@ -7,6 +7,7 @@ import io.github.arteltroyard.novaaudio.api.SpeakerChannel
 import io.github.arteltroyard.novaaudio.api.SpeakerSide
 import io.github.arteltroyard.novaaudio.api.internal.AudioHolder
 import java.util.UUID
+import kotlin.math.floor
 
 /**
  * What the `/audio` commands do. Each platform only builds the command tree and passes the call on, so
@@ -23,7 +24,7 @@ class AudioCommands(
     fun help(actor: Actor): Boolean = actor.ok(Message.HELP)
 
     /**
-     * Asks where the selected speaker goes, with a button for every free place around the closest display.
+     * Asks where the selected speaker goes, with a button for every free place of each display in range.
      */
     fun offer(actor: Actor): Boolean {
         val playerId = actor.playerId ?: return false
@@ -34,20 +35,25 @@ class AudioCommands(
         if (AudioHolder.displays?.all().isNullOrEmpty()) return actor.ok(Message.SECOND_POINT)
         val near = displaysNear(actor, playerId, box)
         if (near.isEmpty()) return actor.fail(Message.NO_DISPLAY_NEAR, number(settings.config.maxDistance))
-        return offer(actor, playerId, near, SpeakerSide.entries)
+        return offer(actor, playerId, box, near, SpeakerSide.entries)
     }
 
-    private fun offer(actor: Actor, playerId: UUID, displays: List<DisplayInfo>, sides: List<SpeakerSide>): Boolean {
+    private fun offer(
+        actor: Actor, playerId: UUID, box: BlockBox, displays: List<DisplayInfo>, sides: List<SpeakerSide>,
+    ): Boolean {
         val free = displays.map { display ->
             val taken = registry.ofDisplay(display.id).map { it.side }
             display to sides.filter { it !in taken }
         }.filter { it.second.isNotEmpty() }
-        if (free.isEmpty()) return actor.fail(Message.OFFER_FULL, displays.joinToString { describe(it, playerId) })
+        if (free.isEmpty()) {
+            return actor.fail(Message.OFFER_FULL, displays.take(MAX_CHOICES).joinToString { describe(it, playerId) })
+        }
         if (free.size > 1) actor.send(text(Message.OFFER_CHOICE))
-        free.forEach { (display, places) ->
+        val shown = free.take(MAX_CHOICES)
+        shown.forEach { (display, places) ->
             val name = describe(display, playerId)
             actor.send(
-                text(Message.OFFER, name),
+                text(Message.OFFER, name, number(floor(display.box.distanceTo(box)))),
                 places.map { side ->
                     ChatButton(
                         name(side).replaceFirstChar(Char::uppercase),
@@ -57,14 +63,14 @@ class AudioCommands(
                 },
             )
         }
-        selections.highlight(playerId, free.map { it.first.box })
+        if (free.size > shown.size) actor.send(text(Message.OFFER_MORE, free.size - shown.size))
+        selections.highlight(playerId, shown.map { it.first.box })
         return true
     }
 
     /**
-     * The displays a speaker at [box] can go to: the one the player looks at, or else the closest one they may
-     * change. Their own come first, so staff don't get somebody else's by accident. More than one means they
-     * are about equally close, so the player has to choose.
+     * The displays a speaker at [box] can go to: the one the player looks at, or else every one in range that they
+     * may change, closest first. With more than one, the player has to choose.
      */
     private fun displaysNear(actor: Actor, playerId: UUID, box: BlockBox): List<DisplayInfo> {
         val provider = AudioHolder.displays ?: return emptyList()
@@ -73,9 +79,7 @@ class AudioCommands(
         }
         val looking = actor.target?.let { provider.atBlock(it.world, it.x, it.y, it.z) }
         usable.firstOrNull { it.id == looking?.id }?.let { return listOf(it) }
-        val sorted = usable.filter { it.ownerId == playerId }.ifEmpty { usable }.sortedBy { it.box.distanceTo(box) }
-        val closest = sorted.firstOrNull()?.box?.distanceTo(box) ?: return emptyList()
-        return sorted.takeWhile { it.box.distanceTo(box) - closest < ABOUT_EQUAL }.take(MAX_CHOICES)
+        return usable.sortedBy { it.box.distanceTo(box) }
     }
 
     /** What to call [display] in a message to [playerId]. Says whose it is when it isn't their own. */
@@ -88,7 +92,7 @@ class AudioCommands(
 
     /**
      * Creates a speaker from the player's selection. [displayToken] is `this`, or a display's name or id.
-     * Without one, the speaker goes to the display the player looks at or the closest one they may change.
+     * Without one, the speaker goes to the display the player looks at, or the only one in range that they may change.
      */
     fun create(actor: Actor, displayToken: String?, side: SpeakerSide): Boolean {
         val playerId = actor.playerId ?: return actor.fail(Message.PLAYERS_ONLY)
@@ -112,7 +116,7 @@ class AudioCommands(
             val near = displaysNear(actor, playerId, box)
             if (near.isEmpty()) return actor.fail(Message.NO_DISPLAY_NEAR, number(config.maxDistance))
             if (near.size > 1) {
-                offer(actor, playerId, near, listOf(side))
+                offer(actor, playerId, box, near, listOf(side))
                 return false
             }
             near.single().also {
@@ -273,8 +277,7 @@ class AudioCommands(
         const val THIS = "this"
         const val PAGE_SIZE = 8
 
-        /** Displays closer together than this, in blocks, are both offered. */
-        private const val ABOUT_EQUAL = 3.0
-        private const val MAX_CHOICES = 3
+        /** More displays than this would push each other out of the chat window. */
+        private const val MAX_CHOICES = 6
     }
 }

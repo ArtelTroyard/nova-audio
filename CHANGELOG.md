@@ -1,3 +1,19 @@
+# Unreleased
+
+Update the server, then restart it (`/reload` isn't enough). Speakers you already have keep working, and the
+permissions don't change.
+
+## Changed
+
+- **You choose the display.** After you select a speaker's second block, chat lists every display in range that you can
+  change, closest first, with its distance. It used to offer only the closest one, and your own displays hid everyone
+  else's. It shows up to six at a time; look at a display and use `/audio create this <place>` for any other
+- `/audio create <place>` asks the same way when more than one display is in range. Looking at a display still picks it
+- **Speakers can stand further away.** `max_distance` is now 50 blocks by default instead of 24, and never more than
+  128. A higher number counts as 128, and the log says so. An existing `config.toml` keeps its own value, so change it
+  there and run `/audio reload` to get the new distance. Players also need the display's Audio range to reach that far
+- The message after making a speaker points to the Audio tab of the display's menu
+
 # Nova Audio 1.0.0-beta.2
 
 The second test build: every Minecraft version and loader of Nova Display, and rear speakers.

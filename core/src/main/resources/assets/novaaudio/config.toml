@@ -8,8 +8,9 @@
 selection_material = "minecraft:diamond_axe"
 base_material = "minecraft:gray_concrete"
 
-# How far a speaker can be from its display, in blocks. Only checked when a speaker is created.
-max_distance = 24.0
+# How far a speaker can be from its display, in blocks, up to 128. Only checked when a speaker is created.
+# Players only hear it within the display's Audio range, so set that high enough too.
+max_distance = 50.0
 
 # Particles that outline a selection
 particles = true

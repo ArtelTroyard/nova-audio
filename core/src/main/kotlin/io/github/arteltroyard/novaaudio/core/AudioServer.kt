@@ -107,7 +107,7 @@ class AudioSettings(private val configFile: Path) {
                 .use { Files.copy(it, configFile) }
         }
         val parsed = AudioConfig.parse(Files.readString(configFile))
-        parsed.problems.forEach { logger.warn("config.toml: {}. The default is used.", it) }
+        parsed.problems.forEach { logger.warn("config.toml: {}", it) }
         config = parsed.config
         true
     } catch (e: Exception) {

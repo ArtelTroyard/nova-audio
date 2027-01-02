@@ -21,15 +21,18 @@ data class PermissionNodes(
 data class AudioConfig(
     val selectionMaterial: String = "minecraft:diamond_axe",
     val speakerMaterial: String = "minecraft:gray_concrete",
-    val maxDistance: Double = 24.0,
+    val maxDistance: Double = 50.0,
     val particles: Boolean = true,
     val particleColor: Int = 0x00FFFF,
     val permissions: PermissionNodes = PermissionNodes(),
 ) {
-    /** A read config, with a line for every setting that was wrong and fell back to its default. */
+    /** A read config, with a line for every setting that was wrong, and what is used instead. */
     data class Parsed(val config: AudioConfig, val problems: List<String>)
 
     companion object {
+        /** The longest [maxDistance]. Nova Display's Audio range ends there too, so a speaker further away can't help. */
+        const val FARTHEST = 128.0
+
         private val BLOCK_ID = Regex("[a-z0-9_.-]+:[a-z0-9_./-]+")
         private val COLOR = Regex("#[0-9a-fA-F]{6}")
 
@@ -69,7 +72,7 @@ data class AudioConfig(
 
             fun <T : Any> value(key: String, default: T, convert: (Any) -> T?): T {
                 val raw = toml.get(key) ?: return default
-                return convert(raw) ?: default.also { problems += "$key has a value that can't be used: $raw" }
+                return convert(raw) ?: default.also { problems += "$key has a value that can't be used: $raw. The default is used." }
             }
 
             fun blockId(key: String, default: String): String =
@@ -79,7 +82,10 @@ data class AudioConfig(
                 value(key, default) { raw -> (raw as? String)?.trim()?.takeIf { it.isNotEmpty() && ' ' !in it } }
 
             fun distance(key: String, default: Double): Double =
-                value(key, default) { raw -> (raw as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= 0 } }
+                value(key, default) { raw -> (raw as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= 0 } }.let {
+                    if (it > FARTHEST) problems += "$key can't be more than $FARTHEST, so that is used instead of $it."
+                    minOf(it, FARTHEST)
+                }
         }
     }
 }

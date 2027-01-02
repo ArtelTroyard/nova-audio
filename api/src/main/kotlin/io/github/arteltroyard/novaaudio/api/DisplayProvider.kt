@@ -11,7 +11,7 @@ interface DisplayProvider {
     fun byId(id: UUID): DisplayInfo?
 
     /**
-     * Every display on the server. Nova Audio uses it to find the one closest to a new speaker. An older
+     * Every display on the server. Nova Audio uses it to find the ones in range of a new speaker. An older
      * Nova Display answers with none, so players then have to look at the display.
      */
     fun all(): List<DisplayInfo> = emptyList()

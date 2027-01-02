@@ -12,6 +12,7 @@ enum class Message(val key: String) {
     SECOND_POINT("secondPointSelected"),
     OFFER("offer"),
     OFFER_CHOICE("offerChoice"),
+    OFFER_MORE("offerMore"),
     OFFER_HINT("offerHint"),
     OFFER_FULL("offerFull"),
     NO_DISPLAY_NEAR("noDisplayNear"),
