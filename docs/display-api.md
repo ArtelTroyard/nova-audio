@@ -28,7 +28,7 @@ NovaAudio.connectDisplays(provider)
 | `isStaff`, `mayUseRemote` | Its own permissions, also when a server renamed them |
 | `isDisplayMaterial` | Whether displays can be built from a block |
 
-`all` is how Nova Audio finds the display closest to a new speaker. Before Nova Display 1.0.2-beta.3 it isn't
+`all` is how Nova Audio finds the displays in range of a new speaker. Before Nova Display 1.0.2-beta.3 it isn't
 there, and players look at the display instead.
 
 After deleting a display, call `NovaAudio.displayRemoved(id)`. Moving or linking one needs no call: Nova Audio

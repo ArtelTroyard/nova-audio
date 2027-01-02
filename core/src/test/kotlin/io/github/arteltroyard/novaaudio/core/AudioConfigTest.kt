@@ -34,6 +34,16 @@ class AudioConfigTest {
     }
 
     @Test
+    fun `a distance over 128 blocks is lowered to it, and the log says so`() {
+        fun distance(value: String) = AudioConfig.parse("[speaker]\nmax_distance = $value").let { it.config.maxDistance to it.problems.size }
+        assertEquals(128.0 to 0, distance("128"))
+        assertEquals(128.0 to 1, distance("128.5"))
+        assertEquals(128.0 to 1, distance("100000"))
+        assertEquals(50.0 to 1, distance("-1"))
+        assertEquals(50.0 to 1, distance("inf"))
+    }
+
+    @Test
     fun `broken TOML is refused`() {
         assertFailsWith<IllegalArgumentException> { AudioConfig.parse("[speaker\nx = ") }
     }
@@ -46,6 +56,6 @@ class AudioConfigTest {
 
     @Test
     fun `placeholders are filled in and every message has a text`() {
-        assertEquals("The speaker is too far from the display. The limit is 24 blocks.", Messages.bundled().format(Message.TOO_FAR, 24))
+        assertEquals("The speaker is too far from the display. The limit is 50 blocks.", Messages.bundled().format(Message.TOO_FAR, 50))
     }
 }

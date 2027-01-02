@@ -12,14 +12,17 @@ On Paper, install both plugins on the server. Players still need both mods in th
 
 ## Build your first speaker
 
-1. Stack two gray concrete blocks within 24 blocks of your display.
+1. Stack two gray concrete blocks within 50 blocks of your display. A server can change that distance.
 2. Hold a diamond axe. Left-click one block, then right-click the other.
-3. Chat offers every free place around the closest display. Click the one you want, such as **Front left**.
+3. Chat lists the displays in range that you can change, closest first, with their free places. Click the one you
+   want, such as **Front left**.
 4. Do the same on the other side of the screen for **Front right**.
-5. Open the display's menu, go to the **Audio** page and set **3D audio** to **Enhanced**.
+5. Open the display's menu, go to the **Audio** tab and set **3D audio** to **Enhanced**.
+6. If you can change the display, set its **Audio range** to at least one and a half times the distance from the screen
+   to your farthest speaker. Everybody hears each speaker only within that range, and it gets quieter from half of it.
 
-Left and right are as you see them when you face the screen. Every player picks their own 3D audio level, and it
-starts on **Standard**, where speakers stay silent.
+Left and right are as you see them when you face the screen. Every player picks their own 3D audio level for
+each display, and it starts on **Standard**, where speakers stay silent.
 
 ## Choose a setup
 
@@ -39,8 +42,12 @@ One speaker on each side of the screen. A good start for any build, inside or ou
 
 ### 5 points
 
-Two more speakers behind the viewers. They play the room sound of a video, such as echo and crowds, while voices
-stay in front. If a video has mono sound, the rear speakers stay silent.
+Two more speakers behind the viewers. With a 5.1 or 7.1 video they play its own rear channels, the screen plays
+its center and bass channels, and the front speakers play left and right.
+
+Most videos only have stereo sound. Then the rear speakers play just the room sound in it, such as echo and crowds.
+Voices stay on the screen, and a sound on one side only stays in the front speaker of that side. With mono sound, the
+rear speakers stay silent. A video that calls itself a 5.1 test can still be stereo: what counts is the sound track.
 
 <img alt="Render of friends on a couch in a Minecraft living room, with speakers in front of them and behind them" src="https://raw.githubusercontent.com/ArtelTroyard/nova-audio/main/docs/images/nova-audio-living-room.jpg" width="900">
 
@@ -59,6 +66,8 @@ can be broken after that.
 ## If you hear no difference
 
 - **3D audio level:** front speakers need Enhanced or Advanced, and rear speakers need Advanced.
+- **Audio range:** if the display's Audio range is shorter than the way to a speaker, you can't hear it from the screen.
+  The Audio tab says so when the range is too short for the display's speakers.
 - **Your own game:** Nova Audio has to be installed there too, not only on the server.
 - **Linked display:** speakers are silent while the display is in a Sync Group.
 

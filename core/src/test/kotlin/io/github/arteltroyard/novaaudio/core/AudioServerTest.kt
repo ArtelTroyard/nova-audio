@@ -202,13 +202,13 @@ class AudioServerTest {
     fun `distance, linked displays and a shared block are refused`() {
         connect()
         displays.add(owner.playerId, "cinema")
-        displays.add(owner.playerId, "pair", x = 100, linked = true)
+        displays.add(owner.playerId, "pair", x = 200, linked = true)
         displays.remote += owner.playerId
-        // The screen ends at x = 3, so x = 28 leaves 24 blocks between and x = 29 leaves 25.
-        select(owner, 29, z = 0); fails(owner, Message.TOO_FAR, "24") { server.commands.create(owner, "cinema", LEFT) }
-        select(owner, 28, z = 0); assertTrue(server.commands.create(owner, "cinema", LEFT))
-        select(owner, 105); fails(owner, Message.DISPLAY_LINKED) { server.commands.create(owner, "pair", LEFT) }
-        select(owner, 28, z = 0); fails(owner, Message.OVERLAP) { server.commands.create(owner, "cinema", RIGHT) }
+        // The screen ends at x = 3, so x = 54 leaves 50 blocks between and x = 55 leaves 51.
+        select(owner, 55, z = 0); fails(owner, Message.TOO_FAR, "50") { server.commands.create(owner, "cinema", LEFT) }
+        select(owner, 54, z = 0); assertTrue(server.commands.create(owner, "cinema", LEFT))
+        select(owner, 205); fails(owner, Message.DISPLAY_LINKED) { server.commands.create(owner, "pair", LEFT) }
+        select(owner, 54, z = 0); fails(owner, Message.OVERLAP) { server.commands.create(owner, "cinema", RIGHT) }
     }
 
     @Test
@@ -304,12 +304,12 @@ class AudioServerTest {
     }
 
     @Test
-    fun `a finished selection offers every free place of the closest display`() {
+    fun `a finished selection offers every free place of the only display in range`() {
         connect()
         val display = displays.add(owner.playerId, "cinema")
-        displays.add(owner.playerId, "far", x = 25)
-        select(owner, -3)
-        assertEquals(text.format(Message.OFFER, "cinema"), owner.received.last())
+        displays.add(owner.playerId, "far", x = 60)
+        select(owner, -3, z = 0)
+        assertEquals(text.format(Message.OFFER, "cinema", 2), owner.received.last())
         assertEquals(listOf("Front left", "Front right", "Rear left", "Rear right"), owner.buttons.keys.toList())
         assertEquals(mapOf(owner.playerId to listOf(display.box)), server.selections.highlighted())
 
@@ -332,23 +332,41 @@ class AudioServerTest {
     }
 
     @Test
-    fun `two displays at about the same distance are both offered`() {
+    fun `every display in range is offered, closest first`() {
         connect()
         val a = displays.add(owner.playerId, "a")
-        val b = displays.add(owner.playerId, null, x = 10)
-        select(owner, 6)
-        val unnamed = text.format(Message.DISPLAY_AT, 10, 64, 0)
+        val b = displays.add(owner.playerId, null, x = 40)
+        select(owner, 6, z = 0)
+        val unnamed = text.format(Message.DISPLAY_AT, 40, 64, 0)
         assertEquals(
-            setOf(text.format(Message.OFFER_CHOICE), text.format(Message.OFFER, "a"), text.format(Message.OFFER, unnamed)),
-            owner.received.takeLast(3).toSet(),
+            listOf(text.format(Message.OFFER_CHOICE), text.format(Message.OFFER, "a", 2), text.format(Message.OFFER, unnamed, 33)),
+            owner.received.takeLast(3),
         )
         assertFalse(server.commands.create(owner, null, LEFT))
         assertEquals(emptyList(), server.speakers.all())
         // Looking at one of them settles it.
-        owner.target = BlockPoint(WORLD, 11, 65, 0)
+        owner.target = BlockPoint(WORLD, 41, 65, 0)
         assertTrue(server.commands.create(owner, null, LEFT))
         assertEquals(b.id, only().displayId)
         assertTrue(a.id != b.id)
+    }
+
+    @Test
+    fun `with many displays the closest six are offered, and the rest is mentioned`() {
+        connect()
+        repeat(8) { displays.add(owner.playerId, "d$it", x = it * 5) }
+        select(owner, -3, z = 0)
+        assertEquals(text.format(Message.OFFER_MORE, 2), owner.received.last())
+        val offers = owner.received.takeLast(7).dropLast(1)
+        assertEquals((0..5).map { text.format(Message.OFFER, "d$it", 2 + it * 5) }, offers)
+        assertEquals(6, server.selections.highlighted().getValue(owner.playerId).size)
+        // A full one makes room for the next.
+        SpeakerSide.entries.forEachIndexed { i, side ->
+            select(owner, -3 - i, z = 0)
+            assertTrue(server.commands.create(owner, "d0", side))
+        }
+        select(owner, -8, z = 0)
+        assertEquals(text.format(Message.OFFER_MORE, 1), owner.received.last())
     }
 
     @Test
@@ -357,29 +375,32 @@ class AudioServerTest {
         val cinema = displays.add(owner.playerId, "cinema")
         displays.add(owner.playerId, "pair", x = 10, linked = true)
         select(stranger, 6)
-        assertEquals(text.format(Message.NO_DISPLAY_NEAR, "24"), stranger.received.last())
+        assertEquals(text.format(Message.NO_DISPLAY_NEAR, "50"), stranger.received.last())
         assertTrue(stranger.buttons.isEmpty())
-        fails(stranger, Message.NO_DISPLAY_NEAR, "24") { server.commands.create(stranger, null, LEFT) }
+        fails(stranger, Message.NO_DISPLAY_NEAR, "50") { server.commands.create(stranger, null, LEFT) }
         fails(stranger, Message.NO_DISPLAY) { server.commands.create(stranger, cinema.id.toString(), LEFT) }
 
-        select(owner, 7)
-        assertEquals(text.format(Message.OFFER, "cinema"), owner.received.last())
+        select(owner, 7, z = 0)
+        assertEquals(text.format(Message.OFFER, "cinema", 3), owner.received.last())
     }
 
     @Test
-    fun `staff get their own display first, and are told whose another one is`() {
+    fun `staff are offered other players' displays too, and told whose they are`() {
         connect()
         displays.staff += operator.playerId
         val foreign = displays.add(owner.playerId, "cinema")
-        select(operator, 5)
-        assertEquals(text.format(Message.OFFER, text.format(Message.DISPLAY_OF, "cinema", "owner")), operator.received.last())
+        select(operator, 5, z = 0)
+        assertEquals(text.format(Message.OFFER, text.format(Message.DISPLAY_OF, "cinema", "owner"), 1), operator.received.last())
         platform.players -= owner.playerId
-        select(operator, 5)
-        assertEquals(text.format(Message.OFFER, text.format(Message.DISPLAY_OF_OTHER, "cinema")), operator.received.last())
+        select(operator, 5, z = 0)
+        assertEquals(text.format(Message.OFFER, text.format(Message.DISPLAY_OF_OTHER, "cinema"), 1), operator.received.last())
 
         displays.add(operator.playerId, "mine", x = 15)
-        select(operator, 5)
-        assertEquals(text.format(Message.OFFER, "mine"), operator.received.last())
+        select(operator, 5, z = 0)
+        assertEquals(
+            listOf(text.format(Message.OFFER, text.format(Message.DISPLAY_OF_OTHER, "cinema"), 1), text.format(Message.OFFER, "mine", 9)),
+            operator.received.takeLast(2),
+        )
         operator.target = BlockPoint(WORLD, 1, 65, 0)
         assertTrue(server.commands.create(operator, null, LEFT))
         assertEquals(foreign.id, only().displayId)
